@@ -1,672 +1,605 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="lenis">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>MacVolz — Live Streamer • Gaming Creator</title>
-<meta name="description" content="MacVolz — Indian gaming content creator & YouTube live streamer. High-energy streams, gaming & community." />
+<title>MACVOLZ — INDIAN GAMING CREATOR • YOUTUBE LIVE STREAMER</title>
+<meta name="description" content="MACVOLZ — Indian gaming content creator & YouTube live streamer. Live streams, gaming & clips." />
 
 <!-- ───────────────────────────────────────────────────────────
-     FONTS — bold display (Syne) + clean body (Inter)
+     FONTS — Syne (oversized display) + JetBrains Mono (telemetry
+     labels/index numbers) + Inter (body). All via Google Fonts.
      ─────────────────────────────────────────────────────────── -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
 <!-- ───────────────────────────────────────────────────────────
-     TAILWIND CSS (browser build — no build step required)
+     TAILWIND CSS (browser build — zero build step)
      ─────────────────────────────────────────────────────────── -->
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
 <!-- ───────────────────────────────────────────────────────────
-     GSAP + plugins (ScrollTrigger pins/scrub, ScrollSmoother,
-     ScrollToPlugin for nav). Loaded before our code runs.
+     GSAP + ScrollTrigger + LENIS (smooth scroll) — all via CDN
      ─────────────────────────────────────────────────────────── -->
 <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollSmoother.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollToPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js"></script>
 
 <style type="text/tailwindcss">
   /* ── Design tokens (Tailwind v4 @theme) ─────────────────────── */
   @theme {
     --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
     --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
 
-    --color-ink-950: #06050d;
-    --color-ink-900: #0a0712;
-    --color-ink-800: #120c1f;
-    --color-ink-700: #1b1230;
-
-    --color-neon-cyan: #22d3ee;
-    --color-neon-violet: #a855f7;
-    --color-neon-crimson: #fb3b6b;
-    --color-neon-lime: #9cff57;
+    --color-obsidian: #07080a;
+    --color-carbon:   #0e1015;
+    --color-accent:   #d9ff00;   /* dominant racing/telemetry accent */
+    --color-hair:     rgba(255,255,255,.10);
   }
 
   :root { color-scheme: dark; }
-
-  html, body { background: var(--color-ink-950); }
+  html, body { background: var(--color-obsidian); }
   body {
     font-family: var(--font-body);
-    color: #ece9f7;
+    color: #e9ecf1;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     overflow-x: hidden;
   }
-  ::selection { background: color-mix(in srgb, var(--color-neon-violet) 45%, transparent); color: #fff; }
+  ::selection { background: var(--color-accent); color: #07080a; }
 
-  /* Thin neon scroll-progress bar pinned to the very top */
-  #progress { transform: scaleX(0); transform-origin: 0 50%; }
+  /* Lenis smooth-scroll required styles */
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+  .lenis.lenis-stopped { overflow: hidden; }
 
-  /* ── Hero background layers ─────────────────────────────────── */
-  #hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
-  /* Swap-in video: drop a looping .mp4/.webm here and it shows under the content.
-     See CONFIG.bgVideo in the script, or just uncomment the <video> in #hero. */
-  .hero-grid {
-    position: absolute; inset: -2px; z-index: 1; pointer-events: none;
-    background-image:
-      linear-gradient(to right, rgba(168,85,247,.10) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(34,211,238,.08) 1px, transparent 1px);
-    background-size: 64px 64px;
-    mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 35%, transparent 75%);
-    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 35%, transparent 75%);
-    animation: gridDrift 24s linear infinite;
-  }
-  @keyframes gridDrift { to { background-position: 64px 64px, 64px 64px; } }
+  /* ── Helpers ─────────────────────────────────────────────────── */
+  .mono { font-family: var(--font-mono); }
+  .display { font-family: var(--font-display); }
+  .accent { color: var(--color-accent); }
+  .hairline { border-color: var(--color-hair); }
+  .eyebrow { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .32em; text-transform: uppercase; }
 
-  .orb { position: absolute; border-radius: 9999px; filter: blur(60px); z-index: 1; pointer-events: none; opacity: .55; mix-blend-mode: screen; }
-  .orb--cyan   { width: 46vmax; height: 46vmax; left: -12vmax; top: -10vmax; background: radial-gradient(circle, #22d3ee 0%, transparent 65%); animation: floatA 16s ease-in-out infinite; }
-  .orb--violet { width: 40vmax; height: 40vmax; right: -10vmax; top: 8vmax;  background: radial-gradient(circle, #a855f7 0%, transparent 65%); animation: floatB 19s ease-in-out infinite; }
-  .orb--crimson{ width: 34vmax; height: 34vmax; left: 30vmax; bottom: -14vmax; background: radial-gradient(circle, #fb3b6b 0%, transparent 65%); animation: floatA 22s ease-in-out infinite; }
-  @keyframes floatA { 0%,100%{transform:translate(0,0)} 50%{transform:translate(4vmax,3vmax)} }
-  @keyframes floatB { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-3vmax,4vmax)} }
+  .text-glow { text-shadow: 0 0 26px rgba(217,255,0,.45); }
+  .border-glow { box-shadow: inset 0 0 0 1px var(--color-hair), 0 0 50px -16px rgba(217,255,0,.5); }
 
-  /* Pointer-follow glow (desktop pointer only; disabled on touch via JS) */
-  .hero-pointer { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .4s;
-    background: radial-gradient(420px circle at var(--mx,50%) var(--my,40%), rgba(168,85,247,.18), transparent 60%); }
-
-  /* Scrim so text stays readable over the animated backdrop */
-  .hero-scrim { position: absolute; inset: 0; z-index: 3; pointer-events: none;
-    background:
-      radial-gradient(120% 90% at 50% 0%, transparent 40%, rgba(6,5,13,.55) 100%),
-      linear-gradient(180deg, rgba(6,5,13,.35) 0%, rgba(6,5,13,.15) 40%, var(--color-ink-950) 100%); }
-
-  /* ── Badge / pill ───────────────────────────────────────────── */
-  .neon-pill { box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 0 24px -4px rgba(34,211,238,.5); }
-  .live-dot { box-shadow: 0 0 0 0 rgba(251,59,107,.7); animation: livePulse 1.8s ease-out infinite; }
-  @keyframes livePulse { 0%{box-shadow:0 0 0 0 rgba(251,59,107,.6)} 70%{box-shadow:0 0 0 10px rgba(251,59,107,0)} 100%{box-shadow:0 0 0 0 rgba(251,59,107,0)} }
-
-  /* ── Glowing text + neon edges ─────────────────────────────── */
-  .text-glow-cyan    { text-shadow: 0 0 28px rgba(34,211,238,.45); }
-  .text-glow-violet  { text-shadow: 0 0 30px rgba(168,85,247,.50); }
-  .border-glow       { box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 0 40px -10px rgba(168,85,247,.45); }
-  .glass { background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
-           border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-
-  /* Neon CTA button */
-  .cta { position: relative; isolation: isolate; transition: transform .25s ease, box-shadow .25s ease; }
-  .cta:hover { transform: translateY(-2px); }
+  /* Glowing telemetry CTA */
+  .cta { position: relative; isolation: isolate; transition: transform .25s ease, box-shadow .25s ease, background-color .25s ease; }
+  .cta:hover { transform: translateY(-2px); box-shadow: 0 0 30px -6px rgba(217,255,0,.65); }
   .cta::after { content:""; position:absolute; inset:0; border-radius:inherit; padding:1px; z-index:-1;
-    background: linear-gradient(120deg, var(--color-neon-cyan), var(--color-neon-violet), var(--color-neon-crimson));
+    background: linear-gradient(120deg, var(--color-accent), rgba(217,255,0,.2));
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor; mask-composite: exclude; }
-  .cta:hover { box-shadow: 0 0 34px -6px rgba(168,85,247,.7), 0 0 18px -6px rgba(34,211,238,.6); }
 
-  /* Scroll indicator */
-  .scroll-line { width: 1px; height: 46px; background: linear-gradient(180deg, transparent, rgba(236,233,247,.6)); position: relative; overflow: hidden; }
-  .scroll-line::after { content:""; position:absolute; top:-50%; left:0; width:100%; height:50%; background: var(--color-neon-cyan); box-shadow:0 0 12px var(--color-neon-cyan); animation: scrollDrop 1.8s ease-in-out infinite; }
+  /* ── Hero background layers ─────────────────────────────────── */
+  #hero-canvas { position:absolute; inset:0; width:100%; height:100%; display:block; z-index:0; }
+  .hero-grid {
+    position:absolute; inset:-2px; z-index:1; pointer-events:none;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse 75% 65% at 50% 42%, #000 30%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 42%, #000 30%, transparent 78%);
+    animation: gridDrift 26s linear infinite;
+  }
+  @keyframes gridDrift { to { background-position: 80px 80px, 80px 80px; } }
+  .orb { position:absolute; border-radius:9999px; filter: blur(70px); z-index:1; pointer-events:none; mix-blend-mode: screen; }
+  .orb--accent { width:42vmax; height:42vmax; left:-10vmax; top:-8vmax;
+    background: radial-gradient(circle, rgba(217,255,0,.5) 0%, transparent 65%); animation: floatA 18s ease-in-out infinite; }
+  .orb--mono   { width:36vmax; height:36vmax; right:-8vmax; top:10vmax;
+    background: radial-gradient(circle, rgba(120,140,160,.35) 0%, transparent 65%); animation: floatB 22s ease-in-out infinite; }
+  @keyframes floatA { 0%,100%{transform:translate(0,0)} 50%{transform:translate(4vmax,3vmax)} }
+  @keyframes floatB { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-3vmax,4vmax)} }
+  .hero-scrim { position:absolute; inset:0; z-index:3; pointer-events:none;
+    background: radial-gradient(120% 90% at 50% 0%, transparent 35%, rgba(7,8,10,.55) 100%),
+                linear-gradient(180deg, rgba(7,8,10,.4) 0%, rgba(7,8,10,.1) 40%, var(--color-obsidian) 100%); }
+
+  /* Hero wordmark — per-letter mask reveal (letters wrapped by JS) */
+  .wordmark .char { display:inline-block; overflow:hidden; vertical-align:bottom; }
+  .wordmark .char-inner { display:inline-block; will-change:transform; }
+
+  /* Scroll cue */
+  .scroll-line { width:1px; height:46px; background:linear-gradient(180deg, transparent, var(--color-accent)); position:relative; overflow:hidden; }
+  .scroll-line::after { content:""; position:absolute; top:-50%; left:0; width:100%; height:50%; background:var(--color-accent); box-shadow:0 0 12px var(--color-accent); animation: scrollDrop 1.8s ease-in-out infinite; }
   @keyframes scrollDrop { 0%{top:-50%} 60%,100%{top:100%} }
 
+  /* Live status dot */
+  .live-dot { box-shadow:0 0 0 0 rgba(217,255,0,.7); animation: livePulse 1.8s ease-out infinite; }
+  @keyframes livePulse { 0%{box-shadow:0 0 0 0 rgba(217,255,0,.55)} 70%{box-shadow:0 0 0 9px rgba(217,255,0,0)} 100%{box-shadow:0 0 0 0 rgba(217,255,0,0)} }
+
   /* ── Pinned Social Hub ─────────────────────────────────────── */
-  /* When the scrollytelling runs (JS adds .is-pinned) the stage is locked to
-     the viewport and the heading / ring / cards are layered absolutely so they
-     never overlap. Without JS (or reduced-motion) everything falls back to a
-     readable vertical stack in normal flow. */
   #hub .hub-card { will-change: transform, opacity; }
-  #hub.is-pinned .hub-stage { height: 100vh; }
-  #hub.is-pinned .hub-head  { position: absolute; top: 8vh; left: 0; right: 0; }
-  #hub.is-pinned .hub-ring  { position: absolute; inset: 0; margin: auto; }
-  #hub.is-pinned .hub-cards { position: absolute; inset: 0; }
-  #hub.is-pinned .hub-card  { position: absolute; inset: 0; display: grid; place-items: center; }
-  #hub.is-pinned #hub-dots  { position: absolute; bottom: 7vh; left: 0; right: 0; }
-  .hub-ring { position: absolute; width: min(78vmin,720px); height: min(78vmin,720px); border-radius: 9999px;
-    background: conic-gradient(from 0deg, rgba(34,211,238,.0), rgba(34,211,238,.35), rgba(168,85,247,.35), rgba(251,59,107,.0), rgba(34,211,238,.0));
-    filter: blur(2px); opacity: .5; z-index: 0; animation: ringSpin 28s linear infinite; }
+  #hub.is-pinned .hub-stage { height:100vh; }
+  #hub.is-pinned .hub-head  { position:absolute; top:9vh; left:0; right:0; }
+  #hub.is-pinned .hub-ring  { position:absolute; inset:0; margin:auto; }
+  #hub.is-pinned .hub-cards { position:absolute; inset:0; }
+  #hub.is-pinned .hub-card  { position:absolute; inset:0; display:grid; place-items:center; }
+  #hub.is-pinned #hub-dots  { position:absolute; bottom:7vh; left:0; right:0; }
+  .hub-ring { width:min(72vmin,640px); height:min(72vmin,640px); border-radius:9999px;
+    border:1px solid rgba(217,255,0,.18);
+    background: conic-gradient(from 0deg, transparent, rgba(217,255,0,.10), transparent 40%);
+    box-shadow: 0 0 60px -20px rgba(217,255,0,.4) inset; animation: ringSpin 30s linear infinite; }
   @keyframes ringSpin { to { transform: rotate(360deg); } }
 
   /* ── Featured horizontal scroll ────────────────────────────── */
-  /* Default (no JS) = a manually scrollable horizontal row. JS pins it and scrubs. */
-  #featured .track { display: flex; gap: clamp(16px,3vw,40px); padding: 0 clamp(20px,6vw,120px);
-    overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
-  #featured .track > * { scroll-snap-align: center; flex: 0 0 auto; }
-  #featured.is-pinned { overflow: hidden; }
-  #featured.is-pinned .track { overflow: visible; }
-
+  #featured .track { display:flex; gap:clamp(16px,3vw,40px); padding:0 clamp(20px,6vw,120px);
+    overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
+  #featured .track > * { scroll-snap-align:center; flex:0 0 auto; }
+  #featured.is-pinned .track { overflow:visible; }
   .feature-card { transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease; }
-  .feature-card:hover { transform: translateY(-6px); border-color: rgba(34,211,238,.55);
-    box-shadow: 0 24px 60px -24px rgba(34,211,238,.5), 0 0 0 1px rgba(168,85,247,.35); }
-  .play-glow { filter: drop-shadow(0 0 12px rgba(251,59,107,.8)); }
+  .feature-card:hover { transform: translateY(-6px); border-color: rgba(217,255,0,.55);
+    box-shadow: 0 24px 60px -24px rgba(217,255,0,.45), 0 0 0 1px rgba(217,255,0,.3); }
 
-  /* Section eyebrow + heading helpers */
-  .eyebrow { letter-spacing: .35em; text-transform: uppercase; font-size: .72rem; }
+  /* Telemetry rail (right side, desktop) */
+  .rail { position:fixed; right:18px; top:50%; transform:translateY(-50%); z-index:60; display:none; }
+  @media (min-width:1024px){ .rail { display:flex; } }
+  .rail .ticks { width:2px; height:42vh; background:
+    repeating-linear-gradient(to bottom, rgba(255,255,255,.18) 0 1px, transparent 1px 14px); }
+  .rail .read { writing-mode:vertical-rl; font-family:var(--font-mono); font-size:.6rem; letter-spacing:.3em; color:rgba(233,236,241,.55); }
 
-  /* ── Fine grain overlay for that premium matte finish ──────── */
-  .grain { position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: .05; mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  /* Custom cursor */
+  .cursor { position:fixed; top:0; left:0; width:28px; height:28px; border:1px solid rgba(217,255,0,.7);
+    border-radius:9999px; transform:translate(-50%,-50%); pointer-events:none; z-index:90; mix-blend-mode:difference;
+    transition: width .2s ease, height .2s ease, background-color .2s ease; }
+  .cursor-dot { position:fixed; top:0; left:0; width:4px; height:4px; background:var(--color-accent); border-radius:9999px; transform:translate(-50%,-50%); pointer-events:none; z-index:90; }
+  .cursor.is-hover { width:46px; height:46px; background:rgba(217,255,0,.12); }
 
-  /* Reduced-motion: kill the heavy loops */
+  /* Grain + scanline finish */
+  .grain { position:fixed; inset:0; z-index:80; pointer-events:none; opacity:.05; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  /* Reduced motion */
   @media (prefers-reduced-motion: reduce) {
-    .hero-grid, .orb, .hub-ring, .scroll-line::after, .live-dot { animation: none !important; }
-    .grain { display: none; }
-    html { scroll-behavior: auto; }
+    .hero-grid, .orb, .hub-ring, .scroll-line::after, .live-dot { animation:none !important; }
+    .grain { display:none; }
   }
 </style>
 </head>
 
 <body class="font-body antialiased">
 
-<!-- scroll progress -->
-<div id="progress" class="fixed top-0 left-0 right-0 h-[2px] z-[70] bg-gradient-to-r from-neon-cyan via-neon-violet to-neon-crimson"></div>
+<!-- custom cursor (desktop pointer only) -->
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+<div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+
+<!-- top scroll progress rail -->
+<div id="progress" class="fixed top-0 left-0 right-0 h-[2px] z-[85] bg-accent" style="transform:scaleX(0);transform-origin:0 50%"></div>
+
+<!-- right telemetry rail -->
+<div class="rail flex-col items-center gap-3" aria-hidden="true">
+  <span class="read">SYS · ONLINE</span>
+  <span class="ticks"></span>
+  <span class="read" id="rail-pct">000%</span>
+</div>
 
 <!-- fine grain -->
 <div class="grain" aria-hidden="true"></div>
 
 <!-- ════════════════════════════════════════════════════════════
-     TOP NAV (minimal, fixed)
+     TELEMETRY BAR (sticky header)
      ════════════════════════════════════════════════════════════ -->
-<header class="fixed top-0 inset-x-0 z-[65]">
-  <nav class="mx-auto max-w-7xl px-5 sm:px-8 h-16 flex items-center justify-between">
-    <a href="#hero" data-scroll class="font-display font-extrabold tracking-tight text-lg text-white">MAC<span class="text-neon-cyan text-glow-cyan">VOLZ</span></a>
+<header class="fixed top-0 inset-x-0 z-[70]">
+  <nav class="mx-auto max-w-[1600px] px-5 sm:px-8 h-16 flex items-center justify-between border-b hairline backdrop-blur-md bg-obsidian/60">
+    <a href="#hero" data-scroll class="display font-extrabold tracking-tight text-lg sm:text-xl text-white">MAC<span class="accent text-glow">VOLZ</span></a>
 
-    <div class="flex items-center gap-2 sm:gap-3">
-      <!-- Social icons (open in new tab). URLs are the same placeholders as the hub. -->
-      <a href="[Insert YouTube Channel URL]" target="_blank" rel="noopener" aria-label="YouTube"
-         class="grid place-items-center h-9 w-9 rounded-full glass text-white/80 hover:text-neon-crimson hover:border-neon-crimson/50 transition">
-        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-      </a>
-      <a href="[Insert Instagram URL]" target="_blank" rel="noopener" aria-label="Instagram"
-         class="grid place-items-center h-9 w-9 rounded-full glass text-white/80 hover:text-neon-violet hover:border-neon-violet/50 transition">
-        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>
-      </a>
-      <a href="[Insert GitHub or Discord URL]" target="_blank" rel="noopener" aria-label="Community"
-         class="grid place-items-center h-9 w-9 rounded-full glass text-white/80 hover:text-neon-cyan hover:border-neon-cyan/50 transition">
-        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
-      </a>
-      <a href="[Insert YouTube Channel URL]" target="_blank" rel="noopener"
-         class="ml-1 hidden sm:inline-flex items-center gap-2 h-9 px-4 rounded-full cta text-sm font-semibold text-white">▶ Watch Live</a>
+    <div class="hidden md:flex items-center gap-6 mono text-[.7rem] tracking-[.2em] text-white/55">
+      <span class="flex items-center gap-2"><span class="live-dot h-1.5 w-1.5 rounded-full bg-accent"></span>LIVE</span>
+      <span class="text-white/30">/</span>
+      <span>26.14°N 91.74°E</span>
+      <span class="text-white/30">/</span>
+      <span id="clock">--:--:--</span>
+    </div>
+
+    <div class="flex items-center gap-5 mono text-[.7rem] tracking-[.2em]">
+      <a href="#hub" data-scroll class="text-white/60 hover:text-accent transition hidden sm:inline">HUB</a>
+      <a href="#featured" data-scroll class="text-white/60 hover:text-accent transition hidden sm:inline">DROPS</a>
+      <a href="https://youtube.com/@macvolz?si=0_m1He6rrg7UlpZq" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-4 py-2 text-accent bg-white/5">YOUTUBE ↗</a>
     </div>
   </nav>
 </header>
 
-<!-- ScrollSmoother wrapper/content -->
-<div id="smooth-wrapper">
-<div id="smooth-content">
-
-  <!-- ════════════════════════════════════════════════════════════
-       SECTION 1 — HERO (full screen)
-       ════════════════════════════════════════════════════════════ -->
+<main>
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION 1 — HERO
+       ══════════════════════════════════════════════════════════ -->
   <section id="hero" class="relative min-h-[100svh] flex items-center overflow-hidden">
-    <!-- WebGL neon backdrop (falls back to the CSS grid/orbs below if WebGL unavailable) -->
+    <!-- WebGL telemetry backdrop (CSS grid/orbs are the fallback) -->
     <canvas id="hero-canvas" aria-hidden="true"></canvas>
 
-    <!-- OPTIONAL BACKGROUND VIDEO: uncomment and set src, or set CONFIG.bgVideo in the script.
-         Keep it low-opacity & looping; it sits under the grid/orbs/scrim.
-    <video class="absolute inset-0 w-full h-full object-cover opacity-30" autoplay muted loop playsinline>
-      <source src="assets/hero-bg.mp4" type="video/mp4" />
-    </video>
-    -->
+    <!-- OPTIONAL BACKGROUND VIDEO: set CONFIG.bgVideo below OR uncomment.
+         Low-opacity Blender loop drops straight in. -->
+    <!-- <video class="absolute inset-0 w-full h-full object-cover opacity-25" autoplay muted loop playsinline>
+           <source src="assets/hero-loop.mp4" type="video/mp4" /></video> -->
 
     <div class="hero-grid" aria-hidden="true"></div>
-    <div class="orb orb--cyan" aria-hidden="true"></div>
-    <div class="orb orb--violet" aria-hidden="true"></div>
-    <div class="orb orb--crimson" aria-hidden="true"></div>
-    <div class="hero-pointer" id="hero-pointer" aria-hidden="true"></div>
+    <div class="orb orb--accent" aria-hidden="true"></div>
+    <div class="orb orb--mono" aria-hidden="true"></div>
     <div class="hero-scrim" aria-hidden="true"></div>
 
-    <div class="relative z-10 mx-auto max-w-7xl w-full px-5 sm:px-8">
-      <div data-hero="badge" class="inline-flex items-center gap-2 rounded-full glass neon-pill px-4 py-1.5 mb-7">
-        <span class="live-dot h-2 w-2 rounded-full bg-neon-crimson"></span>
-        <span class="eyebrow text-white/80">LIVE STREAMER • GAMING CREATOR</span>
+    <!-- corner crosshair ticks -->
+    <div class="absolute top-20 left-5 sm:left-8 mono text-[.6rem] tracking-[.3em] text-white/35 z-10">[ N 26.14° / E 91.74° ]</div>
+    <div class="absolute bottom-6 left-5 sm:left-8 mono text-[.6rem] tracking-[.3em] text-white/35 z-10">GUWAHATI · ASSAM · IN</div>
+
+    <div class="relative z-10 mx-auto w-full max-w-[1600px] px-5 sm:px-8">
+      <div data-hero="badge" class="eyebrow accent mb-6 flex items-center gap-3">
+        <span class="live-dot h-1.5 w-1.5 rounded-full bg-accent"></span>
+        INDIAN GAMING CREATOR — YOUTUBE LIVE STREAMER
       </div>
 
-      <h1 data-hero="name" class="font-display font-extrabold leading-[0.9] tracking-tight
-                 text-[clamp(3.5rem,14vw,11rem)] text-white">
-        MAC<span class="text-neon-cyan text-glow-cyan">VOLZ</span>
-      </h1>
+      <h1 data-hero="name" class="wordmark display font-extrabold leading-[0.82] tracking-tight text-white
+                 text-[clamp(4rem,22vw,17rem)]">MACVOLZ</h1>
 
-      <p data-hero="tag" class="mt-6 max-w-xl text-base sm:text-xl text-white/70 font-light">
-        High-Energy Streams <span class="text-neon-violet">•</span> Gaming <span class="text-neon-violet">•</span> Community
+      <p data-hero="tag" class="mt-7 max-w-2xl text-base sm:text-2xl font-light text-white/70">
+        LIVE STREAMS <span class="accent">•</span> GAMING <span class="accent">•</span> CLIPS
       </p>
 
       <div data-hero="cta" class="mt-10 flex flex-wrap items-center gap-4">
-        <a href="#hub" data-scroll class="cta inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-white bg-white/5">
-          Explore the channel
-        </a>
-        <a href="[Insert YouTube Channel URL]" target="_blank" rel="noopener" class="group inline-flex items-center gap-2 text-sm font-medium text-white/80 hover:text-neon-cyan transition">
-          Latest streams
+        <a href="#hub" data-scroll class="cta inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-obsidian bg-accent">ENTER THE HUB</a>
+        <a href="https://youtube.com/@macvolz?si=0_m1He6rrg7UlpZq" target="_blank" rel="noopener" class="group inline-flex items-center gap-2 text-sm font-medium text-white/70 hover:text-accent transition">
+          LATEST STREAMS
           <svg viewBox="0 0 24 24" class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
       </div>
     </div>
 
-    <!-- Scroll indicator -->
-    <a href="#hub" data-scroll class="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-3 text-white/60 hover:text-white transition">
-      <span class="eyebrow text-[0.62rem]">Scroll to explore</span>
+    <!-- scroll cue -->
+    <a href="#hub" data-scroll class="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-3 text-white/55 hover:text-accent transition">
+      <span class="eyebrow text-[.6rem]">SCROLL TO ENTER</span>
       <span class="scroll-line"></span>
     </a>
   </section>
 
-  <!-- ════════════════════════════════════════════════════════════
-       SECTION 2 — PINNED SOCIAL HUB (scroll-locked spotlight cards)
-       ════════════════════════════════════════════════════════════ -->
-  <section id="hub" class="relative bg-ink-950">
-    <div class="hub-stage mx-auto max-w-7xl px-5 sm:px-8 py-24 sm:py-32">
-      <div class="hub-head relative z-10 w-full max-w-3xl mx-auto text-center mb-10 sm:mb-14">
-        <p class="eyebrow text-neon-cyan mb-3" data-hub="head">Connect with MacVolz</p>
-        <h2 class="font-display font-extrabold text-[clamp(2rem,5vw,3.5rem)] text-white" data-hub="head">
-          One creator, <span class="text-neon-violet text-glow-violet">every platform</span>
-        </h2>
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION 2 — PINNED SOCIAL HUB
+       ══════════════════════════════════════════════════════════ -->
+  <section id="hub" class="relative bg-obsidian">
+    <div class="hub-stage mx-auto max-w-[1600px] px-5 sm:px-8">
+      <div class="hub-head relative z-10 w-full max-w-3xl mx-auto text-center">
+        <p class="eyebrow accent mb-3">02 / CONNECT</p>
+        <h2 class="display font-extrabold text-[clamp(2rem,5vw,3.5rem)] text-white">ONE CREATOR, <span class="accent text-glow">EVERY CHANNEL</span></h2>
       </div>
 
       <div class="relative z-0 hub-ring" aria-hidden="true"></div>
 
       <div class="hub-cards">
-      <!-- Each card = a platform spotlight. Swap the URL + copy below. -->
-      <article class="hub-card" data-index="0">
-        <div class="glass border-glow rounded-3xl p-8 sm:p-12 max-w-xl mx-auto text-center">
-          <div class="mx-auto mb-6 grid h-16 w-16 place-items-center rounded-2xl bg-white/5 text-neon-crimson" style="box-shadow:0 0 30px -6px rgba(251,59,107,.7)">
-            <svg viewBox="0 0 24 24" class="h-8 w-8" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        <!-- 01 YOUTUBE -->
+        <article class="hub-card" data-index="0">
+          <div class="glass border-glow rounded-3xl p-8 sm:p-12 max-w-xl mx-auto text-center">
+            <div class="flex items-center justify-between mb-6">
+              <span class="mono text-sm accent">01</span>
+              <span class="grid h-14 w-14 place-items-center rounded-2xl bg-white/5 text-accent" style="box-shadow:0 0 30px -6px rgba(217,255,0,.6)">
+                <svg viewBox="0 0 24 24" class="h-7 w-7" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+              </span>
+            </div>
+            <h3 class="display text-2xl sm:text-3xl font-bold text-white mb-3 tracking-tight">YOUTUBE</h3>
+            <p class="text-white/60 mb-8 text-sm sm:text-base">Live streams, gameplay highlights & late-night gaming sessions — the home channel.</p>
+            <a href="https://youtube.com/@macvolz?si=0_m1He6rrg7UlpZq" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-obsidian bg-accent">
+              WATCH ON YOUTUBE
+              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
+            </a>
           </div>
-          <h3 class="font-display text-2xl sm:text-3xl font-bold text-white mb-3">YouTube</h3>
-          <p class="text-white/65 mb-8">Live streams, gameplay highlights & late-night gaming sessions — the home of the channel.</p>
-          <a href="[Insert YouTube Channel URL]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white bg-white/5">
-            Watch on YouTube
-            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
-          </a>
-        </div>
-      </article>
+        </article>
 
-      <article class="hub-card" data-index="1">
-        <div class="glass border-glow rounded-3xl p-8 sm:p-12 max-w-xl mx-auto text-center">
-          <div class="mx-auto mb-6 grid h-16 w-16 place-items-center rounded-2xl bg-white/5 text-neon-violet" style="box-shadow:0 0 30px -6px rgba(168,85,247,.7)">
-            <svg viewBox="0 0 24 24" class="h-8 w-8" fill="currentColor"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>
+        <!-- 02 INSTAGRAM -->
+        <article class="hub-card" data-index="1">
+          <div class="glass border-glow rounded-3xl p-8 sm:p-12 max-w-xl mx-auto text-center">
+            <div class="flex items-center justify-between mb-6">
+              <span class="mono text-sm accent">02</span>
+              <span class="grid h-14 w-14 place-items-center rounded-2xl bg-white/5 text-accent" style="box-shadow:0 0 30px -6px rgba(217,255,0,.6)">
+                <svg viewBox="0 0 24 24" class="h-7 w-7" fill="currentColor"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>
+              </span>
+            </div>
+            <h3 class="display text-2xl sm:text-3xl font-bold text-white mb-3 tracking-tight">INSTAGRAM</h3>
+            <p class="text-white/60 mb-8 text-sm sm:text-base">Behind-the-scenes reels, clips & stream updates between goes live.</p>
+            <a href="https://www.instagram.com/macvolzlive?dmpr=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-obsidian bg-accent">
+              FOLLOW ON INSTAGRAM
+              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
+            </a>
           </div>
-          <h3 class="font-display text-2xl sm:text-3xl font-bold text-white mb-3">Instagram</h3>
-          <p class="text-white/65 mb-8">Behind-the-scenes clips, reels & stream updates between goes live.</p>
-          <a href="[Insert Instagram URL]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white bg-white/5">
-            Follow on Instagram
-            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
-          </a>
-        </div>
-      </article>
+        </article>
 
-      <article class="hub-card" data-index="2">
-        <div class="glass border-glow rounded-3xl p-8 sm:p-12 max-w-xl mx-auto text-center">
-          <div class="mx-auto mb-6 grid h-16 w-16 place-items-center rounded-2xl bg-white/5 text-neon-cyan" style="box-shadow:0 0 30px -6px rgba(34,211,238,.7)">
-            <svg viewBox="0 0 24 24" class="h-8 w-8" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+        <!-- 03 GITHUB / DISCORD -->
+        <article class="hub-card" data-index="2">
+          <div class="glass border-glow rounded-3xl p-8 sm:p-12 max-w-xl mx-auto text-center">
+            <div class="flex items-center justify-between mb-6">
+              <span class="mono text-sm accent">03</span>
+              <span class="grid h-14 w-14 place-items-center rounded-2xl bg-white/5 text-accent" style="box-shadow:0 0 30px -6px rgba(217,255,0,.6)">
+                <svg viewBox="0 0 24 24" class="h-7 w-7" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+              </span>
+            </div>
+            <h3 class="display text-2xl sm:text-3xl font-bold text-white mb-3 tracking-tight">GITHUB / DISCORD</h3>
+            <p class="text-white/60 mb-8 text-sm sm:text-base">Community hub, PC setups & open creator projects — hang out & build.</p>
+            <a href="[Insert GitHub or Discord URL]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-obsidian bg-accent">
+              JOIN THE HUB
+              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
+            </a>
           </div>
-          <h3 class="font-display text-2xl sm:text-3xl font-bold text-white mb-3">GitHub / Discord</h3>
-          <p class="text-white/65 mb-8">Community hub, PC setups & open creator projects — hang out and build together.</p>
-          <a href="[Insert GitHub or Discord URL]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white bg-white/5">
-            Join the community
-            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
-          </a>
-        </div>
-      </article>
+        </article>
+      </div>
 
-      <!-- progress dots for the hub cycle -->
-      <div class="relative z-10 mt-10 flex justify-center gap-3" id="hub-dots" aria-hidden="true"></div>
-      </div><!-- /.hub-cards -->
+      <!-- progress ticks 01 02 03 -->
+      <div class="relative z-10 flex justify-center gap-4" id="hub-dots" aria-hidden="true"></div>
     </div>
   </section>
 
-  <!-- ════════════════════════════════════════════════════════════
-       SECTION 3 — FEATURED STREAMS / PROJECTS (horizontal scroll)
-       ════════════════════════════════════════════════════════════ -->
-  <section id="featured" class="relative bg-ink-900 py-24 sm:py-32">
-    <div class="mx-auto max-w-7xl px-5 sm:px-8 mb-12">
-      <p class="eyebrow text-neon-violet mb-3">Featured</p>
-      <h2 class="font-display font-extrabold text-[clamp(2rem,5vw,3.5rem)] text-white">Streams &amp; <span class="text-neon-cyan text-glow-cyan">Projects</span></h2>
-      <p class="mt-3 text-white/55 max-w-lg">Scroll to glide through the latest highlights. <span class="hidden sm:inline">↓ keep scrolling</span></p>
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION 3 — FEATURED DROPS (horizontal scroll)
+       ══════════════════════════════════════════════════════════ -->
+  <section id="featured" class="relative bg-carbon py-24 sm:py-32">
+    <div class="mx-auto max-w-[1600px] px-5 sm:px-8 mb-12">
+      <p class="eyebrow accent mb-3">03 / DROPS</p>
+      <h2 class="display font-extrabold text-[clamp(2rem,5vw,3.5rem)] text-white">FEATURED <span class="accent text-glow">DROPS</span></h2>
+      <p class="mt-3 text-white/50 max-w-lg mono text-xs tracking-[.15em]">SCROLL → GLIDE THROUGH THE LATEST</p>
     </div>
 
     <div class="track items-stretch">
-      <!-- CARD 1 — swap title / description / link -->
+      <!-- DROP 01 -->
       <article class="feature-card glass rounded-3xl overflow-hidden w-[min(82vw,520px)]">
-        <div class="relative h-56 bg-gradient-to-br from-neon-violet/30 via-ink-800 to-neon-cyan/20 grid place-items-center">
-          <span class="play-glow grid h-16 w-16 place-items-center rounded-full bg-white/10 text-neon-crimson backdrop-blur">
+        <div class="relative h-60 bg-gradient-to-br from-accent/25 via-carbon to-white/5 grid place-items-center">
+          <span class="grid h-16 w-16 place-items-center rounded-full bg-white/10 text-accent backdrop-blur">
             <svg viewBox="0 0 24 24" class="h-7 w-7" fill="currentColor"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>
           </span>
-          <span class="absolute top-4 left-4 eyebrow text-white/70">Stream 01</span>
+          <span class="absolute top-4 left-4 mono text-[.6rem] tracking-[.25em] text-white/60">VOD / 01</span>
+          <span class="absolute top-4 right-4 mono text-[.6rem] tracking-[.25em] text-accent">LIVE</span>
         </div>
         <div class="p-7">
-          <h3 class="font-display text-xl font-bold text-white mb-2">[Stream / Video Title 1]</h3>
-          <p class="text-white/60 text-sm mb-6">[Short highlight description — what happens in this stream or project.]</p>
-          <a href="[Link]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white bg-white/5">
-            Watch now
+          <h3 class="display text-xl font-bold text-white mb-2 tracking-tight">[FEATURED STREAM / VOD 01]</h3>
+          <p class="text-white/55 text-sm mb-6">[Short highlight description of the stream, the game, and the moment worth watching.]</p>
+          <a href="[Link]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-obsidian bg-accent">
+            WATCH NOW
             <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
           </a>
         </div>
       </article>
 
-      <!-- CARD 2 -->
+      <!-- DROP 02 -->
       <article class="feature-card glass rounded-3xl overflow-hidden w-[min(82vw,520px)]">
-        <div class="relative h-56 bg-gradient-to-br from-neon-cyan/30 via-ink-800 to-neon-crimson/20 grid place-items-center">
-          <span class="play-glow grid h-16 w-16 place-items-center rounded-full bg-white/10 text-neon-cyan backdrop-blur">
+        <div class="relative h-60 bg-gradient-to-br from-white/10 via-carbon to-accent/20 grid place-items-center">
+          <span class="grid h-16 w-16 place-items-center rounded-full bg-white/10 text-accent backdrop-blur">
             <svg viewBox="0 0 24 24" class="h-7 w-7" fill="currentColor"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>
           </span>
-          <span class="absolute top-4 left-4 eyebrow text-white/70">Stream 02</span>
+          <span class="absolute top-4 left-4 mono text-[.6rem] tracking-[.25em] text-white/60">CLIP / 02</span>
+          <span class="absolute top-4 right-4 mono text-[.6rem] tracking-[.25em] text-accent">EDIT</span>
         </div>
         <div class="p-7">
-          <h3 class="font-display text-xl font-bold text-white mb-2">[Stream / Video Title 2]</h3>
-          <p class="text-white/60 text-sm mb-6">[Short highlight description — the moment, the build, or the collab worth watching.]</p>
-          <a href="[Link]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white bg-white/5">
-            Watch now
+          <h3 class="display text-xl font-bold text-white mb-2 tracking-tight">[FEATURED CLIP / EDIT 02]</h3>
+          <p class="text-white/55 text-sm mb-6">[Short highlight description of the clip or edit — the play, the clutch, the laugh.]</p>
+          <a href="[Link]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-obsidian bg-accent">
+            WATCH NOW
             <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
           </a>
         </div>
       </article>
 
-      <!-- CARD 3 -->
+      <!-- DROP 03 -->
       <article class="feature-card glass rounded-3xl overflow-hidden w-[min(82vw,520px)]">
-        <div class="relative h-56 bg-gradient-to-br from-neon-crimson/30 via-ink-800 to-neon-violet/20 grid place-items-center">
-          <span class="play-glow grid h-16 w-16 place-items-center rounded-full bg-white/10 text-neon-violet backdrop-blur">
-            <svg viewBox="0 0 24 24" class="h-7 w-7" fill="currentColor"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>
+        <div class="relative h-60 bg-gradient-to-br from-accent/20 via-carbon to-white/10 grid place-items-center">
+          <span class="grid h-16 w-16 place-items-center rounded-full bg-white/10 text-accent backdrop-blur">
+            <svg viewBox="0 0 24 24" class="h-7 w-7" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
           </span>
-          <span class="absolute top-4 left-4 eyebrow text-white/70">Stream 03</span>
+          <span class="absolute top-4 left-4 mono text-[.6rem] tracking-[.25em] text-white/60">REPO / 03</span>
+          <span class="absolute top-4 right-4 mono text-[.6rem] tracking-[.25em] text-accent">SETUP</span>
         </div>
         <div class="p-7">
-          <h3 class="font-display text-xl font-bold text-white mb-2">[Stream / Video Title 3]</h3>
-          <p class="text-white/60 text-sm mb-6">[Short highlight description — the finale, the record, or the community event.]</p>
-          <a href="[Link]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white bg-white/5">
-            Watch now
+          <h3 class="display text-xl font-bold text-white mb-2 tracking-tight">[FEATURED SETUP / REPO 03]</h3>
+          <p class="text-white/55 text-sm mb-6">[Short highlight description of the setup tour or the open project you built.]</p>
+          <a href="[Link]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-obsidian bg-accent">
+            VIEW NOW
             <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
           </a>
         </div>
       </article>
     </div>
   </section>
+</main>
 
-  <!-- ════════════════════════════════════════════════════════════
-       SECTION 4 — FOOTER
-       ════════════════════════════════════════════════════════════ -->
-  <footer id="footer" class="relative bg-ink-950 border-t border-white/10">
-    <div class="mx-auto max-w-7xl px-5 sm:px-8 py-20">
-      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-12">
-        <div>
-          <h2 class="font-display font-extrabold text-[clamp(2.5rem,8vw,6rem)] leading-none text-white">MAC<span class="text-neon-cyan text-glow-cyan">VOLZ</span></h2>
-          <p class="mt-4 text-white/55 max-w-sm">High-energy streams, gaming & community. Let's build something legendary together.</p>
-        </div>
+<!-- ════════════════════════════════════════════════════════════
+     FOOTER
+     ════════════════════════════════════════════════════════════ -->
+<footer id="footer" class="relative bg-obsidian border-t hairline">
+  <div class="mx-auto max-w-[1600px] px-5 sm:px-8 py-20">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-12">
+      <div>
+        <h2 class="display font-extrabold text-[clamp(2.5rem,9vw,7rem)] leading-none text-white">MAC<span class="accent text-glow">VOLZ</span></h2>
+        <p class="mt-4 text-white/50 max-w-sm">LIVE STREAMS, GAMING & CLIPS. BUILD SOMETHING LEGENDARY TOGETHER.</p>
+      </div>
 
-        <div class="flex flex-col gap-6">
-          <div class="flex flex-wrap gap-4">
-            <a href="[Insert YouTube Channel URL]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white bg-white/5">
-              <svg viewBox="0 0 24 24" class="h-4 w-4 text-neon-crimson" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-              YouTube
-            </a>
-            <a href="[Insert Instagram URL]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white bg-white/5">
-              <svg viewBox="0 0 24 24" class="h-4 w-4 text-neon-violet" fill="currentColor"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>
-              Instagram
-            </a>
-            <a href="[Insert GitHub or Discord URL]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white bg-white/5">
-              <svg viewBox="0 0 24 24" class="h-4 w-4 text-neon-cyan" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
-              Discord
-            </a>
-            <a href="[Insert GitHub or Discord URL]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white bg-white/5">
-              <svg viewBox="0 0 24 24" class="h-4 w-4 text-white/80" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-              GitHub
-            </a>
-          </div>
-
-          <a href="mailto:collab@example.com" class="inline-flex items-center gap-2 text-white/70 hover:text-neon-cyan transition w-fit">
-            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-            collab@example.com
+      <div class="flex flex-col gap-6">
+        <div class="flex flex-wrap gap-3">
+          <a href="https://youtube.com/@macvolz?si=0_m1He6rrg7UlpZq" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-obsidian bg-accent">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            YOUTUBE
+          </a>
+          <a href="https://www.instagram.com/macvolzlive?dmpr=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white bg-white/5">
+            <svg viewBox="0 0 24 24" class="h-4 w-4 text-accent" fill="currentColor"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>
+            INSTAGRAM
+          </a>
+          <a href="[Insert GitHub or Discord URL]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white bg-white/5">
+            <svg viewBox="0 0 24 24" class="h-4 w-4 text-accent" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+            DISCORD
+          </a>
+          <a href="[Insert GitHub or Discord URL]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white bg-white/5">
+            <svg viewBox="0 0 24 24" class="h-4 w-4 text-white/80" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+            GITHUB
           </a>
         </div>
-      </div>
 
-      <div class="mt-16 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-white/40">
-        <span>© 2026 MacVolz</span>
-        <span>Built with HTML · Tailwind · GSAP ScrollTrigger</span>
+        <button id="copy-email" class="inline-flex items-center gap-2 text-white/70 hover:text-accent transition w-fit mono text-sm tracking-[.1em]" data-email="collab@example.com">
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          <span id="email-text">collab@example.com</span>
+          <span id="copy-state" class="accent"></span>
+        </button>
       </div>
+    </div>
+
+    <div class="mt-16 pt-8 border-t hairline flex flex-col sm:flex-row items-center justify-between gap-4 mono text-xs text-white/40 tracking-[.15em]">
+      <span>© 2026 MACVOLZ</span>
+      <span>BUILT WITH HTML · TAILWIND · GSAP · LENIS</span>
     </div>
   </footer>
 
-</div><!-- /#smooth-content -->
-</div><!-- /#smooth-wrapper -->
-
 <script>
 /* ════════════════════════════════════════════════════════════════
-   MACVOLZ — portfolio behaviour
+   MACVOLZ — telemetry portfolio behaviour
    ──────────────────────────────────────────────────────────────────
-   QUICK SWAPS (no build step):
-   • Social / footer URLs : search "[Insert … URL]" in the HTML above.
-   • Email                : search "collab@example.com".
-   • Featured card titles : search "[Stream / Video Title N]".
-   • Background video     : set CONFIG.bgVideo below OR uncomment the
-                            <video> tag inside #hero.
-   • Scroll feel          : tweak CONFIG.smooth / scrub below.
+   QUICK EDITS (no build step):
+   • YouTube / Instagram / GitHub-Discord URLs → search the exact links.
+   • Email → search "collab@example.com".
+   • Featured drop titles / links → search "[FEATURED …]".
+   • Background video → set CONFIG.bgVideo (or uncomment the <video>).
+   • Accent colour → change --color-accent in the <style> @theme.
    ════════════════════════════════════════════════════════════════ */
-const CONFIG = {
-  bgVideo: null,        // e.g. "assets/hero-bg.mp4" (optional, low-opacity loop)
-  smooth: 1.15,         // ScrollSmoother duration (higher = smoother/laggier)
-  scrub: 1,             // ScrollTrigger scrub smoothing for pinned sections
-};
+const CONFIG = { bgVideo: null, lerp: 0.1, scrub: 1 };
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isTouch = window.matchMedia('(pointer: coarse)').matches;
 
-gsap.registerPlugin(ScrollTrigger, ScrollSmoother, ScrollToPlugin);
+gsap.registerPlugin(ScrollTrigger);
+
+/* ── Lenis smooth scroll (integrated with ScrollTrigger) ───────── */
+let lenis = null;
+if (!reduceMotion) {
+  lenis = new Lenis({ lerp: CONFIG.lerp, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
 
 /* ── Background video (optional) ───────────────────────────────── */
 if (CONFIG.bgVideo) {
   const v = document.createElement('video');
   v.src = CONFIG.bgVideo; v.autoplay = true; v.muted = true; v.loop = true; v.playsInline = true;
-  v.className = 'absolute inset-0 w-full h-full object-cover opacity-30';
+  v.className = 'absolute inset-0 w-full h-full object-cover opacity-25';
   document.getElementById('hero').prepend(v);
 }
 
-/* ── WebGL hero backdrop (neon tunnel). Graceful fallback to CSS. ─ */
+/* ── WebGL telemetry backdrop (monochrome grid + lime core) ───── */
 (function initHeroGL() {
   const canvas = document.getElementById('hero-canvas');
-  if (reduceMotion) return; // keep static CSS grid/orbs
+  if (reduceMotion) return;
   let gl;
-  try { gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' }); } catch (e) {}
-  if (!gl) return; // CSS layers remain visible
+  try { gl = canvas.getContext('webgl', { antialias:false, alpha:false, powerPreference:'low-power' }); } catch (e) {}
+  if (!gl) return;
 
   const vs = `#version 300 es
-  void main(){
-    vec2 p[3] = vec2[3](vec2(-1.,-1.), vec2(3.,-1.), vec2(-1.,3.));
-    gl_Position = vec4(p[gl_VertexID], 0.0, 1.0);
-  }`;
+  void main(){ vec2 p[3]=vec2[3](vec2(-1.,-1.),vec2(3.,-1.),vec2(-1.,3.)); gl_Position=vec4(p[gl_VertexID],0.,1.); }`;
   const fs = `#version 300 es
-  precision highp float;
-  out vec4 fragColor;
+  precision highp float; out vec4 fragColor;
   uniform vec2 uRes; uniform float uTime;
-  vec3 pal(float t){
-    vec3 a=vec3(0.04,0.0,0.10), b=vec3(0.35,0.05,0.45), c=vec3(0.0,0.55,0.65), d=vec3(0.6,0.0,0.5);
-    return a + b*sin(6.2831853*(c*t + d));
-  }
   void main(){
-    vec2 uv = (gl_FragCoord.xy - 0.5*uRes)/uRes.y;
-    float r = length(uv);
-    float ang = atan(uv.y, uv.x);
-    float rings = abs(sin( (1.0/(r+0.06))*6.0 + uTime*1.1 ));
-    float rays  = abs(sin(ang*14.0 + uTime*0.25));
-    float grid = smoothstep(0.85, 1.0, max(rings, rays));
-    vec3 col = pal(uTime*0.04 + r*1.4 + ang*0.12) * grid;
-    col += vec3(0.18,0.55,0.85) * smoothstep(0.55,0.0,r) * 0.45;   // cyan core
-    col += vec3(0.65,0.10,0.55) * smoothstep(0.28,0.0,r) * 0.55;   // violet core
-    col *= smoothstep(1.25, 0.25, r);                               // vignette
-    float g = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)) + uTime)*43758.5453);
-    col += (g-0.5)*0.025;
-    fragColor = vec4(max(col, 0.0), 1.0);
+    vec2 uv=(gl_FragCoord.xy-0.5*uRes)/uRes.y;
+    float r=length(uv); float ang=atan(uv.y,uv.x);
+    // faint monochrome telemetry grid
+    vec2 g=abs(fract(uv*7.0)-0.5); float grid=smoothstep(0.47,0.5,max(g.x,g.y));
+    // rotating fine ring ticks
+    float tick=abs(sin(ang*36.0+uTime*0.4)); float rings=smoothstep(0.92,1.0,tick)*smoothstep(0.75,0.0,r);
+    vec3 col=vec3(0.78)*grid*0.05;                 // white grid, very faint
+    vec3 lime=vec3(0.851,1.0,0.0);
+    col+=lime*exp(-r*3.2)*0.45;                    // lime core glow
+    col+=lime*rings*0.12;                          // lime ring ticks
+    col*=smoothstep(1.25,0.2,r);                   // vignette
+    float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+uTime)*43758.5453);
+    col+=(n-0.5)*0.02;
+    fragColor=vec4(max(col,0.0),1.0);
   }`;
-
-  function compile(type, src) {
-    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(s)); return null; }
-    return s;
-  }
-  const prog = gl.createProgram();
-  const vsS = compile(gl.VERTEX_SHADER, vs), fsS = compile(gl.FRAGMENT_SHADER, fs);
-  if (!vsS || !fsS) return;
-  gl.attachShader(prog, vsS); gl.attachShader(prog, fsS); gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-  gl.useProgram(prog);
-  const uRes = gl.getUniformLocation(prog, 'uRes');
-  const uTime = gl.getUniformLocation(prog, 'uTime');
-
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = canvas.clientWidth * dpr, h = canvas.clientHeight * dpr;
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
-    gl.uniform2f(uRes, w, h);
-  }
-  addEventListener('resize', resize); resize();
-
-  const start = performance.now();
-  let raf;
-  function frame(now) {
-    resize();
-    gl.uniform1f(uTime, (now - start) / 1000);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    raf = requestAnimationFrame(frame);
-  }
-  // Pause rendering when hero is offscreen to save battery.
-  const io = new IntersectionObserver(([e]) => {
-    if (e.isIntersecting) { if (!raf) raf = requestAnimationFrame(frame); }
-    else if (raf) { cancelAnimationFrame(raf); raf = null; }
-  }, { threshold: 0 });
-  io.observe(canvas);
+  function compile(t,s){const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))return null;return sh;}
+  const p=gl.createProgram();const vS=compile(gl.VERTEX_SHADER,vs),fS=compile(gl.FRAGMENT_SHADER,fs);
+  if(!vS||!fS)return; gl.attachShader(p,vS);gl.attachShader(p,fS);gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))return; gl.useProgram(p);
+  const uRes=gl.getUniformLocation(p,'uRes'), uTime=gl.getUniformLocation(p,'uTime');
+  function resize(){const dpr=Math.min(devicePixelRatio||1,2);const w=canvas.clientWidth*dpr,h=canvas.clientHeight*dpr;
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}gl.uniform2f(uRes,w,h);}
+  addEventListener('resize',resize);resize();
+  const start=performance.now();let raf;
+  function frame(now){resize();gl.uniform1f(uTime,(now-start)/1000);gl.drawArrays(gl.TRIANGLES,0,3);raf=requestAnimationFrame(frame);}
+  new IntersectionObserver(([e])=>{ if(e.isIntersecting){if(!raf)raf=requestAnimationFrame(frame);}else if(raf){cancelAnimationFrame(raf);raf=null;} },{threshold:0}).observe(canvas);
 })();
 
-/* ── Pointer-follow glow in hero (desktop only) ─────────────────── */
+/* ── Custom cursor (desktop pointer only) ─────────────────────── */
 if (!isTouch && !reduceMotion) {
-  const hero = document.getElementById('hero');
-  const glow = document.getElementById('hero-pointer');
-  hero.addEventListener('pointermove', (e) => {
-    const r = hero.getBoundingClientRect();
-    glow.style.opacity = '1';
-    glow.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
-    glow.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+  const ring = document.getElementById('cursor'), dot = document.getElementById('cursor-dot');
+  let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+  addEventListener('pointermove',(e)=>{mx=e.clientX;my=e.clientY;dot.style.transform=`translate(${mx}px,${my}px) translate(-50%,-50%)`;});
+  (function loop(){ rx+=(mx-rx)*0.18; ry+=(my-ry)*0.18; ring.style.transform=`translate(${rx}px,${ry}px) translate(-50%,-50%)`; requestAnimationFrame(loop); })();
+  document.querySelectorAll('a,button,[data-cursor]').forEach(el=>{
+    el.addEventListener('pointerenter',()=>ring.classList.add('is-hover'));
+    el.addEventListener('pointerleave',()=>ring.classList.remove('is-hover'));
   });
-  hero.addEventListener('pointerleave', () => { glow.style.opacity = '0'; });
 }
 
-/* ── Smooth scrolling + scroll progress + nav ──────────────────── */
-let smoother = null;
-if (!reduceMotion) {
-  smoother = ScrollSmoother.create({
-    wrapper: '#smooth-wrapper',
-    content: '#smooth-content',
-    smooth: CONFIG.smooth,
-    effects: true,
-    normalizeScroll: true,
-  });
-}
-// top progress bar
-gsap.to('#progress', {
-  scaleX: 1, ease: 'none',
-  scrollTrigger: { start: 0, end: 'max', scrub: 0.3 },
-});
-// anchor links via smoother
-document.querySelectorAll('[data-scroll]').forEach((a) => {
-  a.addEventListener('click', (e) => {
-    const id = a.getAttribute('href');
-    if (!id || !id.startsWith('#')) return;
-    e.preventDefault();
-    const target = document.querySelector(id);
-    if (smoother) smoother.scrollTo(target, true, 'top top');
-    else target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
-  });
+/* ── Telemetry readouts: clock + scroll % ─────────────────────── */
+(function telemetry(){
+  const clock=document.getElementById('clock'), pct=document.getElementById('rail-pct');
+  setInterval(()=>{ if(clock){const d=new Date();clock.textContent=d.toTimeString().slice(0,8);} },1000);
+  gsap.to('#progress',{scaleX:1,ease:'none',scrollTrigger:{start:0,end:'max',scrub:0.3}});
+  ScrollTrigger.create({start:0,end:'max',onUpdate:(s)=>{ if(pct) pct.textContent=String(Math.round(s.progress*100)).padStart(3,'0')+'%'; }});
+})();
+
+/* ── Anchor navigation via Lenis ──────────────────────────────── */
+document.querySelectorAll('[data-scroll]').forEach((a)=>{
+  a.addEventListener('click',(e)=>{ const id=a.getAttribute('href'); if(!id||!id.startsWith('#'))return; e.preventDefault();
+    const t=document.querySelector(id); if(lenis) lenis.scrollTo(t,{offset:0}); else t.scrollIntoView({behavior:reduceMotion?'auto':'smooth'}); });
 });
 
-/* ── Hero intro animation ──────────────────────────────────────── */
-if (!reduceMotion) {
-  gsap.from('[data-hero="badge"]', { y: 18, autoAlpha: 0, duration: 0.7, delay: 0.15, ease: 'power3.out' });
-  gsap.from('[data-hero="name"]',  { y: 40, autoAlpha: 0, duration: 1.0, delay: 0.25, ease: 'power4.out' });
-  gsap.from('[data-hero="tag"]',   { y: 24, autoAlpha: 0, duration: 0.8, delay: 0.5,  ease: 'power3.out' });
-  gsap.from('[data-hero="cta"]',   { y: 24, autoAlpha: 0, duration: 0.8, delay: 0.65, ease: 'power3.out' });
-}
+/* ── Hero intro: kinetic masked wordmark ─────────────────────── */
+(function heroText(){
+  const h1=document.querySelector('.wordmark');
+  const text=h1.textContent.trim(); h1.textContent='';
+  const inners=[];
+  [...text].forEach(ch=>{ const w=document.createElement('span'); w.className='char';
+    const i=document.createElement('span'); i.className='char-inner'; i.textContent= ch===' '?'\u00A0':ch; w.appendChild(i); h1.appendChild(w); inners.push(i); });
+  if(reduceMotion){ gsap.set(inners,{yPercent:0}); return; }
+  gsap.from(inners,{yPercent:115,duration:1.05,ease:'power4.out',stagger:0.06,delay:0.15});
+  gsap.from('[data-hero="badge"]',{y:18,autoAlpha:0,duration:.7,delay:.1,ease:'power3.out'});
+  gsap.from('[data-hero="tag"]',{y:24,autoAlpha:0,duration:.8,delay:.55,ease:'power3.out'});
+  gsap.from('[data-hero="cta"]',{y:24,autoAlpha:0,duration:.8,delay:.7,ease:'power3.out'});
+})();
 
-/* ── SECTION 2: Pinned Social Hub (cycles cards on scroll) ─────── */
-(function initHub() {
-  const hub = document.getElementById('hub');
-  const cards = gsap.utils.toArray('#hub .hub-card');
-  const dotsWrap = document.getElementById('hub-dots');
-  const N = cards.length;
-  if (N === 0) return;
-
-  // build progress dots
-  const dots = cards.map((_, i) => {
-    const d = document.createElement('span');
-    d.className = 'h-2 w-2 rounded-full bg-white/20 transition-all duration-300';
-    dotsWrap.appendChild(d); return d;
-  });
-  function setDot(active) { dots.forEach((d, i) => d.classList.toggle('bg-neon-cyan', i === active) || (d.className = 'h-2 w-2 rounded-full transition-all duration-300 ' + (i === active ? 'bg-neon-cyan w-6' : 'bg-white/20'))); }
-
-  if (reduceMotion) { setDot(N - 1); return; } // show all in flow, no pinning
-
+/* ── SECTION 2: Pinned Social Hub (cycles 01→02→03) ──────────── */
+(function initHub(){
+  const hub=document.getElementById('hub'), cards=gsap.utils.toArray('#hub .hub-card'), dotsWrap=document.getElementById('hub-dots'), N=cards.length;
+  if(N===0)return;
+  const dots=cards.map(()=>{const d=document.createElement('span');dotsWrap.appendChild(d);return d;});
+  function paint(active){ dots.forEach((d,i)=>{ d.className='h-2 rounded-full transition-all duration-300 '+(i===active?'bg-accent w-6':'bg-white/20 w-2'); }); }
+  if(reduceMotion){ paint(N-1); return; }
   hub.classList.add('is-pinned');
-  // initial states: first card visible, others hidden
-  cards.forEach((c, i) => gsap.set(c, { autoAlpha: i === 0 ? 1 : 0, yPercent: i === 0 ? 0 : 24, scale: i === 0 ? 1 : 0.94 }));
-  setDot(0);
-
-  const tl = gsap.timeline({
-    scrollTrigger: {
-      trigger: hub,
-      start: 'top top',
-      end: '+=' + (N * 90) + '%',   // scroll length per card
-      pin: true,
-      scrub: CONFIG.scrub,
-      anticipatePin: 1,
-      onUpdate: (self) => setDot(Math.min(N - 1, Math.floor(self.progress * N))),
-    },
-  });
-
-  for (let k = 0; k < N - 1; k++) {
-    const t = k; // transition start (timeline units)
-    tl.to(cards[k],     { autoAlpha: 0, yPercent: -22, scale: 0.94, ease: 'power2.in',  duration: 0.5 }, t);
-    tl.fromTo(cards[k + 1], { autoAlpha: 0, yPercent: 22, scale: 0.94 },
-                                 { autoAlpha: 1, yPercent: 0, scale: 1, ease: 'power2.out', duration: 0.5 }, t);
-    tl.to({}, { duration: 0.5 }, t + 0.5); // hold on the new card
+  cards.forEach((c,i)=>gsap.set(c,{autoAlpha:i===0?1:0,yPercent:i===0?0:22,scale:i===0?1:0.94}));
+  paint(0);
+  const tl=gsap.timeline({scrollTrigger:{trigger:hub,start:'top top',end:'+='+(N*90)+'%',pin:true,scrub:CONFIG.scrub,anticipatePin:1,
+    onUpdate:(self)=>paint(Math.min(N-1,Math.floor(self.progress*N)))}});
+  for(let k=0;k<N-1;k++){
+    tl.to(cards[k],{autoAlpha:0,yPercent:-22,scale:0.94,ease:'power2.in',duration:0.5},k);
+    tl.fromTo(cards[k+1],{autoAlpha:0,yPercent:22,scale:0.94},{autoAlpha:1,yPercent:0,scale:1,ease:'power2.out',duration:0.5},k);
+    tl.to({},{duration:0.5},k+0.5);
   }
-  tl.to({}, { duration: 0.4 }); // final hold before unpin
+  tl.to({},{duration:0.4});
 })();
 
-/* ── SECTION 3: Featured horizontal scroll (pinned, scrubbed) ──── */
-(function initFeatured() {
-  const section = document.getElementById('featured');
-  const track = section.querySelector('.track');
-  if (!track) return;
-
-  const getAmount = () => Math.max(0, track.scrollWidth - window.innerWidth);
-
-  if (reduceMotion) return; // keep the manually scrollable row
-
+/* ── SECTION 3: Featured horizontal scroll (pin + scrub) ──────── */
+(function initFeatured(){
+  const section=document.getElementById('featured'), track=section.querySelector('.track');
+  if(!track)return;
+  const getAmount=()=>Math.max(0,track.scrollWidth-window.innerWidth);
+  if(reduceMotion)return;
   section.classList.add('is-pinned');
-  gsap.to(track, {
-    x: () => -getAmount(),
-    ease: 'none',
-    scrollTrigger: {
-      trigger: section,
-      start: 'top top',
-      end: () => '+=' + getAmount(),
-      pin: true,
-      scrub: CONFIG.scrub,
-      anticipatePin: 1,
-      invalidateOnRefresh: true,
-    },
-  });
+  gsap.to(track,{x:()=>-getAmount(),ease:'none',scrollTrigger:{trigger:section,start:'top top',end:()=>'+='+getAmount(),pin:true,scrub:CONFIG.scrub,anticipatePin:1,invalidateOnRefresh:true}});
 })();
 
-/* ── Recalc after fonts load (prevents scroll-length mis-measure) ─ */
-function refresh() { ScrollTrigger.refresh(); }
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
-window.addEventListener('load', refresh);
-setTimeout(refresh, 600);
+/* ── Copy collab email ───────────────────────────────────────── */
+(function copyEmail(){
+  const btn=document.getElementById('copy-email'); if(!btn)return;
+  const email=btn.dataset.email, state=document.getElementById('copy-state');
+  btn.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(email); if(state)state.textContent='COPIED'; setTimeout(()=>state&&(state.textContent=''),1600);}catch(e){} });
+})();
+
+/* ── Recalc after fonts load ─────────────────────────────────── */
+function refresh(){ ScrollTrigger.refresh(); }
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refresh);
+addEventListener('load',refresh); setTimeout(refresh,600);
 </script>
 </body>
 </html>
