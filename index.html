@@ -1,605 +1,513 @@
-<!doctype html>
-<html lang="en" class="lenis">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>MACVOLZ — INDIAN GAMING CREATOR • YOUTUBE LIVE STREAMER</title>
-<meta name="description" content="MACVOLZ — Indian gaming content creator & YouTube live streamer. Live streams, gaming & clips." />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MACVOLZ — Indian Gaming Creator</title>
+<meta name="description" content="MACVOLZ — Indian Gaming Content Creator & YouTube Live Streamer">
+<meta name="theme-color" content="#09090b">
+<meta property="og:title" content="MACVOLZ">
+<meta property="og:description" content="Indian Gaming Creator & YouTube Live Streamer">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='0' fill='%2309090b'/%3E%3Ctext x='16' y='23' font-family='system-ui,sans-serif' font-weight='800' font-size='19' fill='%23d2ff00' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 
-<!-- ───────────────────────────────────────────────────────────
-     FONTS — Syne (oversized display) + JetBrains Mono (telemetry
-     labels/index numbers) + Inter (body). All via Google Fonts.
-     ─────────────────────────────────────────────────────────── -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<!-- Fonts: ultra-bold grotesk display + telemetry mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 
-<!-- ───────────────────────────────────────────────────────────
-     TAILWIND CSS (browser build — zero build step)
-     ─────────────────────────────────────────────────────────── -->
+<!-- Tailwind v4 browser CDN (no build step) -->
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --color-obsidian: #09090b;
+    --color-carbon: #121216;
+    --color-accent: #d2ff00;
+    --color-offwhite: #f4f4f0;
+    --color-hair: rgba(244, 244, 240, 0.14);
+    --font-display: 'Syne', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+</style>
 
-<!-- ───────────────────────────────────────────────────────────
-     GSAP + ScrollTrigger + LENIS (smooth scroll) — all via CDN
-     ─────────────────────────────────────────────────────────── -->
-<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+<!-- GSAP + ScrollTrigger + Lenis -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js"></script>
 
-<style type="text/tailwindcss">
-  /* ── Design tokens (Tailwind v4 @theme) ─────────────────────── */
-  @theme {
-    --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, monospace;
-    --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
-
-    --color-obsidian: #07080a;
-    --color-carbon:   #0e1015;
-    --color-accent:   #d9ff00;   /* dominant racing/telemetry accent */
-    --color-hair:     rgba(255,255,255,.10);
-  }
-
-  :root { color-scheme: dark; }
-  html, body { background: var(--color-obsidian); }
+<style>
+  html, body { background: #09090b; }
   body {
-    font-family: var(--font-body);
-    color: #e9ecf1;
+    font-family: 'Syne', ui-sans-serif, system-ui, sans-serif;
+    color: #f4f4f0;
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
     overflow-x: hidden;
   }
-  ::selection { background: var(--color-accent); color: #07080a; }
 
-  /* Lenis smooth-scroll required styles */
-  html.lenis, html.lenis body { height: auto; }
-  .lenis.lenis-smooth { scroll-behavior: auto !important; }
-  .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
-  .lenis.lenis-stopped { overflow: hidden; }
+  ::selection { background: #d2ff00; color: #09090b; }
 
-  /* ── Helpers ─────────────────────────────────────────────────── */
-  .mono { font-family: var(--font-mono); }
-  .display { font-family: var(--font-display); }
-  .accent { color: var(--color-accent); }
-  .hairline { border-color: var(--color-hair); }
-  .eyebrow { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .32em; text-transform: uppercase; }
+  .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
 
-  .text-glow { text-shadow: 0 0 26px rgba(217,255,0,.45); }
-  .border-glow { box-shadow: inset 0 0 0 1px var(--color-hair), 0 0 50px -16px rgba(217,255,0,.5); }
+  /* ---------- outline / stroke text (hero layers + kinetic ghost) ---------- */
+  .stroke-offwhite { -webkit-text-stroke: 1.5px rgba(244, 244, 240, 0.22); color: transparent; }
+  .stroke-lime     { -webkit-text-stroke: 1.5px rgba(210, 255, 0, 0.9);  color: transparent; }
+  .stroke-obsidian { -webkit-text-stroke: 2px rgba(9, 9, 11, 0.38); color: transparent; }
 
-  /* Glowing telemetry CTA */
-  .cta { position: relative; isolation: isolate; transition: transform .25s ease, box-shadow .25s ease, background-color .25s ease; }
-  .cta:hover { transform: translateY(-2px); box-shadow: 0 0 30px -6px rgba(217,255,0,.65); }
-  .cta::after { content:""; position:absolute; inset:0; border-radius:inherit; padding:1px; z-index:-1;
-    background: linear-gradient(120deg, var(--color-accent), rgba(217,255,0,.2));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor; mask-composite: exclude; }
-
-  /* ── Hero background layers ─────────────────────────────────── */
-  #hero-canvas { position:absolute; inset:0; width:100%; height:100%; display:block; z-index:0; }
-  .hero-grid {
-    position:absolute; inset:-2px; z-index:1; pointer-events:none;
-    background-image:
-      linear-gradient(to right, rgba(255,255,255,.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255,255,255,.05) 1px, transparent 1px);
-    background-size: 80px 80px;
-    mask-image: radial-gradient(ellipse 75% 65% at 50% 42%, #000 30%, transparent 78%);
-    -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 42%, #000 30%, transparent 78%);
-    animation: gridDrift 26s linear infinite;
+  /* ---------- custom cursor ---------- */
+  html.has-cursor, html.has-cursor a, html.has-cursor button { cursor: none; }
+  #cursor {
+    position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none;
+    width: 10px; height: 10px; border-radius: 9999px;
+    background: #d2ff00; mix-blend-mode: difference;
+    transform: translate(-50%, -50%);
+    transition: width .28s cubic-bezier(.2,.9,.2,1), height .28s cubic-bezier(.2,.9,.2,1), background .28s;
+    will-change: transform;
   }
-  @keyframes gridDrift { to { background-position: 80px 80px, 80px 80px; } }
-  .orb { position:absolute; border-radius:9999px; filter: blur(70px); z-index:1; pointer-events:none; mix-blend-mode: screen; }
-  .orb--accent { width:42vmax; height:42vmax; left:-10vmax; top:-8vmax;
-    background: radial-gradient(circle, rgba(217,255,0,.5) 0%, transparent 65%); animation: floatA 18s ease-in-out infinite; }
-  .orb--mono   { width:36vmax; height:36vmax; right:-8vmax; top:10vmax;
-    background: radial-gradient(circle, rgba(120,140,160,.35) 0%, transparent 65%); animation: floatB 22s ease-in-out infinite; }
-  @keyframes floatA { 0%,100%{transform:translate(0,0)} 50%{transform:translate(4vmax,3vmax)} }
-  @keyframes floatB { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-3vmax,4vmax)} }
-  .hero-scrim { position:absolute; inset:0; z-index:3; pointer-events:none;
-    background: radial-gradient(120% 90% at 50% 0%, transparent 35%, rgba(7,8,10,.55) 100%),
-                linear-gradient(180deg, rgba(7,8,10,.4) 0%, rgba(7,8,10,.1) 40%, var(--color-obsidian) 100%); }
+  #cursor.is-grow { width: 58px; height: 58px; background: rgba(210,255,0,.18); border: 1px solid rgba(210,255,0,.9); }
+  @media (pointer: coarse), (prefers-reduced-motion: reduce) { #cursor { display: none; } }
 
-  /* Hero wordmark — per-letter mask reveal (letters wrapped by JS) */
-  .wordmark .char { display:inline-block; overflow:hidden; vertical-align:bottom; }
-  .wordmark .char-inner { display:inline-block; will-change:transform; }
+  /* ---------- centerpiece ---------- */
+  #portrait-wrap { position: relative; }
+  #portrait-wrap::before {
+    content: ''; position: absolute; inset: -22%;
+    background: radial-gradient(46% 52% at 50% 50%, rgba(210,255,0,.13), transparent 72%);
+    filter: blur(28px); z-index: -1; pointer-events: none;
+  }
 
-  /* Scroll cue */
-  .scroll-line { width:1px; height:46px; background:linear-gradient(180deg, transparent, var(--color-accent)); position:relative; overflow:hidden; }
-  .scroll-line::after { content:""; position:absolute; top:-50%; left:0; width:100%; height:50%; background:var(--color-accent); box-shadow:0 0 12px var(--color-accent); animation: scrollDrop 1.8s ease-in-out infinite; }
-  @keyframes scrollDrop { 0%{top:-50%} 60%,100%{top:100%} }
+  /* ---------- SCROLL cue ---------- */
+  .cue-line {
+    display: block; width: 1px; height: 56px; background: #d2ff00; position: relative;
+    transform-origin: top; animation: cueDrop 1.9s cubic-bezier(.77,0,.18,1) infinite;
+  }
+  @keyframes cueDrop {
+    0%, 100% { transform: scaleY(0); transform-origin: top;    opacity: 0; }
+    30%      { transform: scaleY(1); transform-origin: top;    opacity: 1; }
+    60%      { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+    90%      { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+  }
 
-  /* Live status dot */
-  .live-dot { box-shadow:0 0 0 0 rgba(217,255,0,.7); animation: livePulse 1.8s ease-out infinite; }
-  @keyframes livePulse { 0%{box-shadow:0 0 0 0 rgba(217,255,0,.55)} 70%{box-shadow:0 0 0 9px rgba(217,255,0,0)} 100%{box-shadow:0 0 0 0 rgba(217,255,0,0)} }
+  /* ---------- kinetic band marquee ---------- */
+  #kinetic-track { will-change: transform; }
 
-  /* ── Pinned Social Hub ─────────────────────────────────────── */
-  #hub .hub-card { will-change: transform, opacity; }
-  #hub.is-pinned .hub-stage { height:100vh; }
-  #hub.is-pinned .hub-head  { position:absolute; top:9vh; left:0; right:0; }
-  #hub.is-pinned .hub-ring  { position:absolute; inset:0; margin:auto; }
-  #hub.is-pinned .hub-cards { position:absolute; inset:0; }
-  #hub.is-pinned .hub-card  { position:absolute; inset:0; display:grid; place-items:center; }
-  #hub.is-pinned #hub-dots  { position:absolute; bottom:7vh; left:0; right:0; }
-  .hub-ring { width:min(72vmin,640px); height:min(72vmin,640px); border-radius:9999px;
-    border:1px solid rgba(217,255,0,.18);
-    background: conic-gradient(from 0deg, transparent, rgba(217,255,0,.10), transparent 40%);
-    box-shadow: 0 0 60px -20px rgba(217,255,0,.4) inset; animation: ringSpin 30s linear infinite; }
-  @keyframes ringSpin { to { transform: rotate(360deg); } }
+  /* ---------- share/link hover ---------- */
+  .ch-row { -webkit-tap-highlight-color: transparent; }
+  .ch-row .arrow { transition: transform .42s cubic-bezier(.34,1.56,.64,1), color .25s; }
+  .ch-row:hover .arrow, .ch-row:focus-visible .arrow { transform: translate(10px,-10px) scale(1.12); color: #09090b; }
+  .ch-row:hover, .ch-row:focus-visible { background: #d2ff00; color: #09090b; }
+  .ch-row:hover .ch-note, .ch-row:focus-visible .ch-note { color: rgba(9,9,11,.55); }
+  .ch-row:hover .ch-index, .ch-row:focus-visible .ch-index { color: rgba(9,9,11,.5); }
+  .ch-row:focus-visible { outline: 2px solid #d2ff00; outline-offset: -2px; }
 
-  /* ── Featured horizontal scroll ────────────────────────────── */
-  #featured .track { display:flex; gap:clamp(16px,3vw,40px); padding:0 clamp(20px,6vw,120px);
-    overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
-  #featured .track > * { scroll-snap-align:center; flex:0 0 auto; }
-  #featured.is-pinned .track { overflow:visible; }
-  .feature-card { transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease; }
-  .feature-card:hover { transform: translateY(-6px); border-color: rgba(217,255,0,.55);
-    box-shadow: 0 24px 60px -24px rgba(217,255,0,.45), 0 0 0 1px rgba(217,255,0,.3); }
+  /* ---------- floating preview label ---------- */
+  #tip {
+    position: fixed; z-index: 60; pointer-events: none;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+    background: #f4f4f0; color: #09090b; padding: 7px 12px 7px 12px;
+    opacity: 0; transform: translate(14px, -50%) translateY(8px);
+    transition: opacity .28s ease, transform .28s cubic-bezier(.2,.9,.2,1);
+    white-space: nowrap;
+  }
+  #tip.is-visible { opacity: 1; transform: translate(14px, -50%) translateY(0); }
 
-  /* Telemetry rail (right side, desktop) */
-  .rail { position:fixed; right:18px; top:50%; transform:translateY(-50%); z-index:60; display:none; }
-  @media (min-width:1024px){ .rail { display:flex; } }
-  .rail .ticks { width:2px; height:42vh; background:
-    repeating-linear-gradient(to bottom, rgba(255,255,255,.18) 0 1px, transparent 1px 14px); }
-  .rail .read { writing-mode:vertical-rl; font-family:var(--font-mono); font-size:.6rem; letter-spacing:.3em; color:rgba(233,236,241,.55); }
+  /* ---------- footer wordmark ---------- */
+  .wordmark { line-height: .78; letter-spacing: -0.045em; }
 
-  /* Custom cursor */
-  .cursor { position:fixed; top:0; left:0; width:28px; height:28px; border:1px solid rgba(217,255,0,.7);
-    border-radius:9999px; transform:translate(-50%,-50%); pointer-events:none; z-index:90; mix-blend-mode:difference;
-    transition: width .2s ease, height .2s ease, background-color .2s ease; }
-  .cursor-dot { position:fixed; top:0; left:0; width:4px; height:4px; background:var(--color-accent); border-radius:9999px; transform:translate(-50%,-50%); pointer-events:none; z-index:90; }
-  .cursor.is-hover { width:46px; height:46px; background:rgba(217,255,0,.12); }
-
-  /* Grain + scanline finish */
-  .grain { position:fixed; inset:0; z-index:80; pointer-events:none; opacity:.05; mix-blend-mode:overlay;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-
-  /* Reduced motion */
+  /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion: reduce) {
-    .hero-grid, .orb, .hub-ring, .scroll-line::after, .live-dot { animation:none !important; }
-    .grain { display:none; }
+    .cue-line, #cursor, #tip { animation: none !important; }
+    #tip { display: none !important; }
+    .stroke-offwhite, .stroke-lime { -webkit-text-stroke-width: 1px; }
   }
 </style>
 </head>
 
-<body class="font-body antialiased">
+<body>
 
-<!-- custom cursor (desktop pointer only) -->
-<div class="cursor" id="cursor" aria-hidden="true"></div>
-<div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
-
-<!-- top scroll progress rail -->
-<div id="progress" class="fixed top-0 left-0 right-0 h-[2px] z-[85] bg-accent" style="transform:scaleX(0);transform-origin:0 50%"></div>
-
-<!-- right telemetry rail -->
-<div class="rail flex-col items-center gap-3" aria-hidden="true">
-  <span class="read">SYS · ONLINE</span>
-  <span class="ticks"></span>
-  <span class="read" id="rail-pct">000%</span>
-</div>
-
-<!-- fine grain -->
-<div class="grain" aria-hidden="true"></div>
-
-<!-- ════════════════════════════════════════════════════════════
-     TELEMETRY BAR (sticky header)
-     ════════════════════════════════════════════════════════════ -->
-<header class="fixed top-0 inset-x-0 z-[70]">
-  <nav class="mx-auto max-w-[1600px] px-5 sm:px-8 h-16 flex items-center justify-between border-b hairline backdrop-blur-md bg-obsidian/60">
-    <a href="#hero" data-scroll class="display font-extrabold tracking-tight text-lg sm:text-xl text-white">MAC<span class="accent text-glow">VOLZ</span></a>
-
-    <div class="hidden md:flex items-center gap-6 mono text-[.7rem] tracking-[.2em] text-white/55">
-      <span class="flex items-center gap-2"><span class="live-dot h-1.5 w-1.5 rounded-full bg-accent"></span>LIVE</span>
-      <span class="text-white/30">/</span>
-      <span>26.14°N 91.74°E</span>
-      <span class="text-white/30">/</span>
-      <span id="clock">--:--:--</span>
-    </div>
-
-    <div class="flex items-center gap-5 mono text-[.7rem] tracking-[.2em]">
-      <a href="#hub" data-scroll class="text-white/60 hover:text-accent transition hidden sm:inline">HUB</a>
-      <a href="#featured" data-scroll class="text-white/60 hover:text-accent transition hidden sm:inline">DROPS</a>
-      <a href="https://youtube.com/@macvolz?si=0_m1He6rrg7UlpZq" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-4 py-2 text-accent bg-white/5">YOUTUBE ↗</a>
-    </div>
-  </nav>
-</header>
+<!-- =================================================================
+     CUSTOM CURSOR DOT (fine pointers only)
+================================================================= -->
+<div id="cursor" aria-hidden="true"></div>
+<!-- floating preview label (directory rows) -->
+<div id="tip" aria-hidden="true"></div>
 
 <main>
-  <!-- ══════════════════════════════════════════════════════════
-       SECTION 1 — HERO
-       ══════════════════════════════════════════════════════════ -->
-  <section id="hero" class="relative min-h-[100svh] flex items-center overflow-hidden">
-    <!-- WebGL telemetry backdrop (CSS grid/orbs are the fallback) -->
-    <canvas id="hero-canvas" aria-hidden="true"></canvas>
 
-    <!-- OPTIONAL BACKGROUND VIDEO: set CONFIG.bgVideo below OR uncomment.
-         Low-opacity Blender loop drops straight in. -->
-    <!-- <video class="absolute inset-0 w-full h-full object-cover opacity-25" autoplay muted loop playsinline>
-           <source src="assets/hero-loop.mp4" type="video/mp4" /></video> -->
+  <!-- =================================================================
+       01 / HERO — layered portrait centerpiece + oversized type
+  ================================================================= -->
+  <header id="hero" class="relative h-[100dvh] w-full overflow-hidden flex items-center justify-center bg-obsidian">
 
-    <div class="hero-grid" aria-hidden="true"></div>
-    <div class="orb orb--accent" aria-hidden="true"></div>
-    <div class="orb orb--mono" aria-hidden="true"></div>
-    <div class="hero-scrim" aria-hidden="true"></div>
+    <h1 class="sr-only">MACVOLZ</h1>
 
-    <!-- corner crosshair ticks -->
-    <div class="absolute top-20 left-5 sm:left-8 mono text-[.6rem] tracking-[.3em] text-white/35 z-10">[ N 26.14° / E 91.74° ]</div>
-    <div class="absolute bottom-6 left-5 sm:left-8 mono text-[.6rem] tracking-[.3em] text-white/35 z-10">GUWAHATI · ASSAM · IN</div>
+    <!-- faint editorial hairlines framing the canvas -->
+    <span class="absolute inset-x-0 top-0 h-px bg-hair" aria-hidden="true"></span>
+    <span class="absolute inset-x-0 bottom-0 h-px bg-hair" aria-hidden="true"></span>
+    <span class="absolute top-0 bottom-0 left-0 w-px bg-hair" aria-hidden="true"></span>
+    <span class="absolute top-0 bottom-0 right-0 w-px bg-hair" aria-hidden="true"></span>
 
-    <div class="relative z-10 mx-auto w-full max-w-[1600px] px-5 sm:px-8">
-      <div data-hero="badge" class="eyebrow accent mb-6 flex items-center gap-3">
-        <span class="live-dot h-1.5 w-1.5 rounded-full bg-accent"></span>
-        INDIAN GAMING CREATOR — YOUTUBE LIVE STREAMER
-      </div>
-
-      <h1 data-hero="name" class="wordmark display font-extrabold leading-[0.82] tracking-tight text-white
-                 text-[clamp(4rem,22vw,17rem)]">MACVOLZ</h1>
-
-      <p data-hero="tag" class="mt-7 max-w-2xl text-base sm:text-2xl font-light text-white/70">
-        LIVE STREAMS <span class="accent">•</span> GAMING <span class="accent">•</span> CLIPS
-      </p>
-
-      <div data-hero="cta" class="mt-10 flex flex-wrap items-center gap-4">
-        <a href="#hub" data-scroll class="cta inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-obsidian bg-accent">ENTER THE HUB</a>
-        <a href="https://youtube.com/@macvolz?si=0_m1He6rrg7UlpZq" target="_blank" rel="noopener" class="group inline-flex items-center gap-2 text-sm font-medium text-white/70 hover:text-accent transition">
-          LATEST STREAMS
-          <svg viewBox="0 0 24 24" class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-      </div>
+    <!-- BACK LAYER — gigantic outline MACVOLZ, behind the subject -->
+    <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 z-0 flex justify-center pointer-events-none">
+      <h1 class="hero-type-bg stroke-offwhite font-display font-extrabold uppercase text-center whitespace-nowrap select-none w-max"
+          style="font-size: 19vw; line-height: .8; letter-spacing: -.045em;" aria-hidden="true">
+        MACVOLZ
+      </h1>
     </div>
 
-    <!-- scroll cue -->
-    <a href="#hub" data-scroll class="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-3 text-white/55 hover:text-accent transition">
-      <span class="eyebrow text-[.6rem]">SCROLL TO ENTER</span>
-      <span class="scroll-line"></span>
+    <!-- ==============================================================
+         CENTERPIECE PORTRAIT SLOT — LAND HERE FOR YOUR ARTWORK
+         ==============================================================
+         Drop your own transparent PNG portrait into this slot:
+          - replace the <div class="portrait-fallback"> block with
+            <img src="./portrait.png" alt="MACVOLZ portrait"
+                 style="width:100%;height:100%;object-fit:contain;display:block;">
+            (PNG, roughly 3:4 vertical, transparent background)
+         Drop your own looping Blender render instead:
+          - replace the <div class="portrait-fallback"> block with
+            <video autoplay muted loop playsinline
+                   style="width:100%;height:100%;object-fit:cover;display:block;">
+              <source src="./render.mp4" type="video/mp4">
+              <source src="./render.webm" type="video/webm">
+            </video>
+         Place the file in this same folder and use a relative path.
+         The silhouette below is a temporary dark-studio placeholder.
+         ============================================================== -->
+    <div id="portrait-wrap"
+         class="relative z-10 flex items-center justify-center parallax-subject"
+         style="height: min(74vh, 108vw); aspect-ratio: 3 / 4;">
+      <div class="portrait-fallback w-full h-full">
+        <!-- _fallback_ silhouette -->
+        <svg viewBox="0 0 320 440" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
+             style="width:100%;height:100%;display:block;">
+          <defs>
+            <radialGradient id="backlight" cx="50%" cy="42%" r="55%">
+              <stop offset="0%" stop-color="#d2ff00" stop-opacity="0.10"/>
+              <stop offset="60%" stop-color="#d2ff00" stop-opacity="0.03"/>
+              <stop offset="100%" stop-color="#d2ff00" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#343944"/>
+              <stop offset="45%" stop-color="#191c23"/>
+              <stop offset="100%" stop-color="#0c0d11"/>
+            </linearGradient>
+            <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="1.6"/>
+            </filter>
+          </defs>
+          <circle cx="160" cy="170" r="150" fill="url(#backlight)"/>
+          <!-- shoulders -->
+          <path d="M14 440 C14 356 72 306 160 306 C248 306 306 356 306 440 Z" fill="url(#bodyGrad)"/>
+          <!-- neck -->
+          <path d="M136 176 h48 v38 c0 24 -48 24 -48 0 Z" fill="url(#bodyGrad)"/>
+          <!-- head -->
+          <ellipse cx="160" cy="116" rx="58" ry="72" fill="url(#bodyGrad)"/>
+          <!-- left rim light -->
+          <path d="M102 158 A58 72 0 0 1 152 44" stroke="#d2ff00" stroke-width="3.5" stroke-linecap="round" opacity="0.65" fill="none" filter="url(#soft)"/>
+          <path d="M14 440 C16 360 74 312 128 308" stroke="#d2ff00" stroke-width="3.5" stroke-linecap="round" opacity="0.5" fill="none" filter="url(#soft)"/>
+          <!-- right cool rim -->
+          <path d="M218 158 A58 72 0 0 0 168 44" stroke="#f4f4f0" stroke-width="2" stroke-linecap="round" opacity="0.35" fill="none" filter="url(#soft)"/>
+          <!-- chest trace accent -->
+          <path d="M104 356 H216" stroke="#d2ff00" stroke-width="2" stroke-linecap="round" opacity="0.55" filter="url(#soft)"/>
+        </svg>
+      </div>
+      <!-- /portrait-fallback -->
+    </div>
+
+    <!-- FRONT LAYER — gigantic lime outline MACVOLZ, crossing the subject -->
+    <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 z-20 flex justify-center pointer-events-none">
+      <h1 class="hero-type-fg stroke-lime font-display font-extrabold uppercase text-center whitespace-nowrap select-none w-max pointer-events-none"
+          style="font-size: 19vw; line-height: .8; letter-spacing: -.045em;" aria-hidden="true">
+        MACVOLZ
+      </h1>
+    </div>
+
+    <!-- tiny telemetry corner tags -->
+    <span class="hero-tag absolute top-5 left-6 z-30 font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/70">MACVOLZ</span>
+    <span class="hero-tag absolute top-5 right-6 z-30 font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/70">YOUTUBE • INSTAGRAM</span>
+    <span class="hero-tag absolute bottom-6 left-6 z-30 font-mono text-[10px] tracking-[.18em] text-offwhite/40">26.14°N&nbsp;91.74°E</span>
+    <span class="hero-tag absolute bottom-6 right-6 z-30 font-mono text-[10px] tracking-[.18em] text-offwhite/40">IND</span>
+
+    <!-- bottom-center SCROLL cue -->
+    <a href="#kinetic" id="scroll-cue" data-cursor-big
+       class="hero-tag absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-3 font-mono text-[10px] tracking-[.4em] uppercase text-offwhite/85">
+      <span>SCROLL</span>
+      <span class="cue-line"></span>
     </a>
-  </section>
+  </header>
 
-  <!-- ══════════════════════════════════════════════════════════
-       SECTION 2 — PINNED SOCIAL HUB
-       ══════════════════════════════════════════════════════════ -->
-  <section id="hub" class="relative bg-obsidian">
-    <div class="hub-stage mx-auto max-w-[1600px] px-5 sm:px-8">
-      <div class="hub-head relative z-10 w-full max-w-3xl mx-auto text-center">
-        <p class="eyebrow accent mb-3">02 / CONNECT</p>
-        <h2 class="display font-extrabold text-[clamp(2rem,5vw,3.5rem)] text-white">ONE CREATOR, <span class="accent text-glow">EVERY CHANNEL</span></h2>
-      </div>
+  <!-- =================================================================
+       02 / KINETIC STATEMENT — pinned accent band, scrubbed line
+  ================================================================= -->
+  <section id="kinetic" class="relative w-full h-[100dvh] bg-accent text-obsidian overflow-hidden">
 
-      <div class="relative z-0 hub-ring" aria-hidden="true"></div>
+    <h2 class="sr-only">LIVE STREAMS • GAMING • CLIPS • COMMUNITY</h2>
+    <span class="absolute top-5 left-6 z-20 font-mono text-[10px] tracking-[.28em] uppercase text-obsidian/60">MACVOLZ/FEED</span>
+    <span class="absolute top-5 right-6 z-20 font-mono text-[10px] tracking-[.28em] uppercase text-obsidian/60">IND</span>
 
-      <div class="hub-cards">
-        <!-- 01 YOUTUBE -->
-        <article class="hub-card" data-index="0">
-          <div class="glass border-glow rounded-3xl p-8 sm:p-12 max-w-xl mx-auto text-center">
-            <div class="flex items-center justify-between mb-6">
-              <span class="mono text-sm accent">01</span>
-              <span class="grid h-14 w-14 place-items-center rounded-2xl bg-white/5 text-accent" style="box-shadow:0 0 30px -6px rgba(217,255,0,.6)">
-                <svg viewBox="0 0 24 24" class="h-7 w-7" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-              </span>
-            </div>
-            <h3 class="display text-2xl sm:text-3xl font-bold text-white mb-3 tracking-tight">YOUTUBE</h3>
-            <p class="text-white/60 mb-8 text-sm sm:text-base">Live streams, gameplay highlights & late-night gaming sessions — the home channel.</p>
-            <a href="https://youtube.com/@macvolz?si=0_m1He6rrg7UlpZq" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-obsidian bg-accent">
-              WATCH ON YOUTUBE
-              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
-            </a>
-          </div>
-        </article>
+    <!-- ghost silhouette (lagging stroke layer) -->
+    <div id="marquee-ghost" aria-hidden="true"
+         class="stroke-obsidian absolute left-0 top-1/2 -translate-y-1/2 font-display font-extrabold uppercase whitespace-nowrap select-none will-change-transform"
+         style="font-size: clamp(3.4rem, 10.5vw, 11rem); line-height: .86; letter-spacing: -.03em; opacity: 0;">
+      LIVE STREAMS • GAMING • CLIPS • COMMUNITY •&nbsp;LIVE STREAMS • GAMING • CLIPS • COMMUNITY •&nbsp;LIVE STREAMS • GAMING • CLIPS • COMMUNITY&nbsp;&nbsp;
+    </div>
 
-        <!-- 02 INSTAGRAM -->
-        <article class="hub-card" data-index="1">
-          <div class="glass border-glow rounded-3xl p-8 sm:p-12 max-w-xl mx-auto text-center">
-            <div class="flex items-center justify-between mb-6">
-              <span class="mono text-sm accent">02</span>
-              <span class="grid h-14 w-14 place-items-center rounded-2xl bg-white/5 text-accent" style="box-shadow:0 0 30px -6px rgba(217,255,0,.6)">
-                <svg viewBox="0 0 24 24" class="h-7 w-7" fill="currentColor"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>
-              </span>
-            </div>
-            <h3 class="display text-2xl sm:text-3xl font-bold text-white mb-3 tracking-tight">INSTAGRAM</h3>
-            <p class="text-white/60 mb-8 text-sm sm:text-base">Behind-the-scenes reels, clips & stream updates between goes live.</p>
-            <a href="https://www.instagram.com/macvolzlive?dmpr=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-obsidian bg-accent">
-              FOLLOW ON INSTAGRAM
-              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
-            </a>
-          </div>
-        </article>
-
-        <!-- 03 GITHUB / DISCORD -->
-        <article class="hub-card" data-index="2">
-          <div class="glass border-glow rounded-3xl p-8 sm:p-12 max-w-xl mx-auto text-center">
-            <div class="flex items-center justify-between mb-6">
-              <span class="mono text-sm accent">03</span>
-              <span class="grid h-14 w-14 place-items-center rounded-2xl bg-white/5 text-accent" style="box-shadow:0 0 30px -6px rgba(217,255,0,.6)">
-                <svg viewBox="0 0 24 24" class="h-7 w-7" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
-              </span>
-            </div>
-            <h3 class="display text-2xl sm:text-3xl font-bold text-white mb-3 tracking-tight">GITHUB / DISCORD</h3>
-            <p class="text-white/60 mb-8 text-sm sm:text-base">Community hub, PC setups & open creator projects — hang out & build.</p>
-            <a href="[Insert GitHub or Discord URL]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-obsidian bg-accent">
-              JOIN THE HUB
-              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
-            </a>
-          </div>
-        </article>
-      </div>
-
-      <!-- progress ticks 01 02 03 -->
-      <div class="relative z-10 flex justify-center gap-4" id="hub-dots" aria-hidden="true"></div>
+    <!-- main track -->
+    <div id="kinetic-track" aria-hidden="true"
+         class="absolute left-0 top-1/2 -translate-y-1/2 font-display font-extrabold uppercase whitespace-nowrap select-none will-change-transform"
+         style="font-size: clamp(3.4rem, 10.5vw, 11rem); line-height: .86; letter-spacing: -.03em;">
+      LIVE STREAMS&nbsp;•&nbsp;GAMING&nbsp;•&nbsp;CLIPS&nbsp;•&nbsp;COMMUNITY&nbsp;•&nbsp;LIVE STREAMS&nbsp;•&nbsp;GAMING&nbsp;•&nbsp;CLIPS&nbsp;•&nbsp;COMMUNITY&nbsp;•&nbsp;LIVE STREAMS&nbsp;•&nbsp;GAMING&nbsp;•&nbsp;CLIPS&nbsp;•&nbsp;COMMUNITY&nbsp;
     </div>
   </section>
 
-  <!-- ══════════════════════════════════════════════════════════
-       SECTION 3 — FEATURED DROPS (horizontal scroll)
-       ══════════════════════════════════════════════════════════ -->
-  <section id="featured" class="relative bg-carbon py-24 sm:py-32">
-    <div class="mx-auto max-w-[1600px] px-5 sm:px-8 mb-12">
-      <p class="eyebrow accent mb-3">03 / DROPS</p>
-      <h2 class="display font-extrabold text-[clamp(2rem,5vw,3.5rem)] text-white">FEATURED <span class="accent text-glow">DROPS</span></h2>
-      <p class="mt-3 text-white/50 max-w-lg mono text-xs tracking-[.15em]">SCROLL → GLIDE THROUGH THE LATEST</p>
+  <!-- =================================================================
+       03 / DIRECTORY — full-bleed link rows, hairlines only
+  ================================================================= -->
+  <section id="directory" class="relative w-full bg-obsidian text-offwhite">
+    <h2 class="sr-only">Directory</h2>
+    <div class="flex items-end justify-between px-6 lg:px-14 pt-16 lg:pt-24 pb-6">
+      <span class="font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/50">MACVOLZ / DIRECTORY</span>
+      <span class="font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/50">03 / 2026</span>
     </div>
 
-    <div class="track items-stretch">
-      <!-- DROP 01 -->
-      <article class="feature-card glass rounded-3xl overflow-hidden w-[min(82vw,520px)]">
-        <div class="relative h-60 bg-gradient-to-br from-accent/25 via-carbon to-white/5 grid place-items-center">
-          <span class="grid h-16 w-16 place-items-center rounded-full bg-white/10 text-accent backdrop-blur">
-            <svg viewBox="0 0 24 24" class="h-7 w-7" fill="currentColor"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>
-          </span>
-          <span class="absolute top-4 left-4 mono text-[.6rem] tracking-[.25em] text-white/60">VOD / 01</span>
-          <span class="absolute top-4 right-4 mono text-[.6rem] tracking-[.25em] text-accent">LIVE</span>
-        </div>
-        <div class="p-7">
-          <h3 class="display text-xl font-bold text-white mb-2 tracking-tight">[FEATURED STREAM / VOD 01]</h3>
-          <p class="text-white/55 text-sm mb-6">[Short highlight description of the stream, the game, and the moment worth watching.]</p>
-          <a href="[Link]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-obsidian bg-accent">
-            WATCH NOW
-            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- DROP 02 -->
-      <article class="feature-card glass rounded-3xl overflow-hidden w-[min(82vw,520px)]">
-        <div class="relative h-60 bg-gradient-to-br from-white/10 via-carbon to-accent/20 grid place-items-center">
-          <span class="grid h-16 w-16 place-items-center rounded-full bg-white/10 text-accent backdrop-blur">
-            <svg viewBox="0 0 24 24" class="h-7 w-7" fill="currentColor"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>
-          </span>
-          <span class="absolute top-4 left-4 mono text-[.6rem] tracking-[.25em] text-white/60">CLIP / 02</span>
-          <span class="absolute top-4 right-4 mono text-[.6rem] tracking-[.25em] text-accent">EDIT</span>
-        </div>
-        <div class="p-7">
-          <h3 class="display text-xl font-bold text-white mb-2 tracking-tight">[FEATURED CLIP / EDIT 02]</h3>
-          <p class="text-white/55 text-sm mb-6">[Short highlight description of the clip or edit — the play, the clutch, the laugh.]</p>
-          <a href="[Link]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-obsidian bg-accent">
-            WATCH NOW
-            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- DROP 03 -->
-      <article class="feature-card glass rounded-3xl overflow-hidden w-[min(82vw,520px)]">
-        <div class="relative h-60 bg-gradient-to-br from-accent/20 via-carbon to-white/10 grid place-items-center">
-          <span class="grid h-16 w-16 place-items-center rounded-full bg-white/10 text-accent backdrop-blur">
-            <svg viewBox="0 0 24 24" class="h-7 w-7" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-          </span>
-          <span class="absolute top-4 left-4 mono text-[.6rem] tracking-[.25em] text-white/60">REPO / 03</span>
-          <span class="absolute top-4 right-4 mono text-[.6rem] tracking-[.25em] text-accent">SETUP</span>
-        </div>
-        <div class="p-7">
-          <h3 class="display text-xl font-bold text-white mb-2 tracking-tight">[FEATURED SETUP / REPO 03]</h3>
-          <p class="text-white/55 text-sm mb-6">[Short highlight description of the setup tour or the open project you built.]</p>
-          <a href="[Link]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-obsidian bg-accent">
-            VIEW NOW
-            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
-          </a>
-        </div>
-      </article>
+    <div class="w-full max-w-full">
+      <!-- ROW 01 -->
+      <a href="https://youtube.com/@macvolz?si=0_m1He6rrg7UlpZq" target="_blank" rel="noopener noreferrer"
+         class="ch-row group flex items-center justify-between gap-6 px-6 lg:px-14 py-8 lg:py-14 border-y border-hair transition-colors duration-300" data-tip="WATCH LIVE">
+        <span class="ch-index font-mono text-xs lg:text-sm tracking-[.28em] text-offwhite/40 transition-colors duration-300 shrink-0">01</span>
+        <span class="flex-1 min-w-0 font-display font-extrabold uppercase tracking-[-.02em] leading-[.9] text-[clamp(2.25rem,8.5vw,7.5rem)]">YOUTUBE</span>
+        <span class="ch-note hidden md:block font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/50 transition-colors duration-300 shrink-0">LIVE + VOD</span>
+        <span class="arrow shrink-0 transition-transform duration-300 text-offwhite">
+          <svg class="w-9 h-9 lg:w-14 lg:h-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+        </span>
+      </a>
+      <!-- ROW 02 -->
+      <a href="https://www.instagram.com/macvolzlive?dmpr=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer"
+         class="ch-row group flex items-center justify-between gap-6 px-6 lg:px-14 py-8 lg:py-14 border-b border-hair transition-colors duration-300" data-tip="VIEW FEED">
+        <span class="ch-index font-mono text-xs lg:text-sm tracking-[.28em] text-offwhite/40 transition-colors duration-300 shrink-0">02</span>
+        <span class="flex-1 min-w-0 font-display font-extrabold uppercase tracking-[-.02em] leading-[.9] text-[clamp(2.25rem,8.5vw,7.5rem)]">INSTAGRAM</span>
+        <span class="ch-note hidden md:block font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/50 transition-colors duration-300 shrink-0">SHORTS + CLIPS</span>
+        <span class="arrow shrink-0 transition-transform duration-300 text-offwhite">
+          <svg class="w-9 h-9 lg:w-14 lg:h-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+        </span>
+      </a>
+      <!-- ROW 03 -->
+      <a href="mailto:collab@example.com"
+         class="ch-row group flex items-center justify-between gap-6 px-6 lg:px-14 py-8 lg:py-14 border-b border-hair transition-colors duration-300" data-tip="SEND US A NOTE">
+        <span class="ch-index font-mono text-xs lg:text-sm tracking-[.28em] text-offwhite/40 transition-colors duration-300 shrink-0">03</span>
+        <span class="flex-1 min-w-0 font-display font-extrabold uppercase tracking-[-.02em] leading-[.9] text-[clamp(2.25rem,8.5vw,7.5rem)]">COLLAB</span>
+        <span class="ch-note hidden md:block font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/50 transition-colors duration-300 shrink-0">[collab@example.com]</span>
+        <span class="arrow shrink-0 transition-transform duration-300 text-offwhite">
+          <svg class="w-9 h-9 lg:w-14 lg:h-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+        </span>
+      </a>
     </div>
+
+    <p class="px-6 lg:px-14 pt-6 pb-20 font-mono text-[9px] tracking-[.18em] uppercase text-offwhite/40">
+      Currently live · Assam, IND · No sponsors, just the feed
+    </p>
   </section>
-</main>
 
-<!-- ════════════════════════════════════════════════════════════
-     FOOTER
-     ════════════════════════════════════════════════════════════ -->
-<footer id="footer" class="relative bg-obsidian border-t hairline">
-  <div class="mx-auto max-w-[1600px] px-5 sm:px-8 py-20">
-    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-12">
-      <div>
-        <h2 class="display font-extrabold text-[clamp(2.5rem,9vw,7rem)] leading-none text-white">MAC<span class="accent text-glow">VOLZ</span></h2>
-        <p class="mt-4 text-white/50 max-w-sm">LIVE STREAMS, GAMING & CLIPS. BUILD SOMETHING LEGENDARY TOGETHER.</p>
-      </div>
+  <!-- =================================================================
+       04 / FOOTER — signature wordmark anchored to bottom edge
+  ================================================================= -->
+  <footer id="footer" class="relative w-full bg-obsidian overflow-hidden border-t border-hair">
 
-      <div class="flex flex-col gap-6">
-        <div class="flex flex-wrap gap-3">
-          <a href="https://youtube.com/@macvolz?si=0_m1He6rrg7UlpZq" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-obsidian bg-accent">
-            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-            YOUTUBE
-          </a>
-          <a href="https://www.instagram.com/macvolzlive?dmpr=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white bg-white/5">
-            <svg viewBox="0 0 24 24" class="h-4 w-4 text-accent" fill="currentColor"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>
-            INSTAGRAM
-          </a>
-          <a href="[Insert GitHub or Discord URL]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white bg-white/5">
-            <svg viewBox="0 0 24 24" class="h-4 w-4 text-accent" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
-            DISCORD
-          </a>
-          <a href="[Insert GitHub or Discord URL]" target="_blank" rel="noopener" class="cta inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white bg-white/5">
-            <svg viewBox="0 0 24 24" class="h-4 w-4 text-white/80" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-            GITHUB
-          </a>
-        </div>
-
-        <button id="copy-email" class="inline-flex items-center gap-2 text-white/70 hover:text-accent transition w-fit mono text-sm tracking-[.1em]" data-email="collab@example.com">
-          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-          <span id="email-text">collab@example.com</span>
-          <span id="copy-state" class="accent"></span>
-        </button>
-      </div>
+    <div class="relative z-10 flex items-start justify-between gap-4 px-6 lg:px-14 pt-7 pb-4">
+      <span class="font-mono text-[10px] tracking-[.24em] uppercase text-offwhite/60">© 2026 MACVOLZ</span>
+      <nav aria-label="Social" class="flex items-center gap-6 font-mono text-[10px] tracking-[.24em] uppercase">
+        <a href="https://youtube.com/@macvolz?si=0_m1He6rrg7UlpZq" target="_blank" rel="noopener noreferrer"
+           class="text-offwhite/70 transition-colors duration-300 hover:text-accent">YOUTUBE&nbsp;↗</a>
+        <a href="https://www.instagram.com/macvolzlive?dmpr=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer"
+           class="text-offwhite/70 transition-colors duration-300 hover:text-accent">INSTAGRAM&nbsp;↗</a>
+      </nav>
     </div>
 
-    <div class="mt-16 pt-8 border-t hairline flex flex-col sm:flex-row items-center justify-between gap-4 mono text-xs text-white/40 tracking-[.15em]">
-      <span>© 2026 MACVOLZ</span>
-      <span>BUILT WITH HTML · TAILWIND · GSAP · LENIS</span>
+    <div aria-hidden="true" class="relative z-0 w-full flex justify-center pointer-events-none translate-y-[16%]">
+      <h2 class="wordmark font-display font-extrabold uppercase text-offwhite select-none whitespace-nowrap text-center leading-[0.78] tracking-[-0.045em]"
+          style="font-size: 22vw;">
+        MACVOL<span class="text-accent">Z</span>
+      </h2>
     </div>
   </footer>
 
+</main>
+
+<!-- =================================================================
+     SCRIPTS — Lenis smooth scroll + GSAP + ScrollTrigger + cursor
+================================================================= -->
 <script>
-/* ════════════════════════════════════════════════════════════════
-   MACVOLZ — telemetry portfolio behaviour
-   ──────────────────────────────────────────────────────────────────
-   QUICK EDITS (no build step):
-   • YouTube / Instagram / GitHub-Discord URLs → search the exact links.
-   • Email → search "collab@example.com".
-   • Featured drop titles / links → search "[FEATURED …]".
-   • Background video → set CONFIG.bgVideo (or uncomment the <video>).
-   • Accent colour → change --color-accent in the <style> @theme.
-   ════════════════════════════════════════════════════════════════ */
-const CONFIG = { bgVideo: null, lerp: 0.1, scrub: 1 };
+(function () {
+  'use strict';
 
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const isTouch = window.matchMedia('(pointer: coarse)').matches;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-gsap.registerPlugin(ScrollTrigger);
+  /* ---------- smooth scroll (Lenis) — wheel-only, native touch stays intact ---------- */
+  var lenis = null;
+  if (!reduced && window.Lenis && window.gsap && window.ScrollTrigger) {
+    try {
+      lenis = new Lenis({ lerp: 0.085, smoothWheel: true, smoothTouch: false });
 
-/* ── Lenis smooth scroll (integrated with ScrollTrigger) ───────── */
-let lenis = null;
-if (!reduceMotion) {
-  lenis = new Lenis({ lerp: CONFIG.lerp, smoothWheel: true });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
-}
-
-/* ── Background video (optional) ───────────────────────────────── */
-if (CONFIG.bgVideo) {
-  const v = document.createElement('video');
-  v.src = CONFIG.bgVideo; v.autoplay = true; v.muted = true; v.loop = true; v.playsInline = true;
-  v.className = 'absolute inset-0 w-full h-full object-cover opacity-25';
-  document.getElementById('hero').prepend(v);
-}
-
-/* ── WebGL telemetry backdrop (monochrome grid + lime core) ───── */
-(function initHeroGL() {
-  const canvas = document.getElementById('hero-canvas');
-  if (reduceMotion) return;
-  let gl;
-  try { gl = canvas.getContext('webgl', { antialias:false, alpha:false, powerPreference:'low-power' }); } catch (e) {}
-  if (!gl) return;
-
-  const vs = `#version 300 es
-  void main(){ vec2 p[3]=vec2[3](vec2(-1.,-1.),vec2(3.,-1.),vec2(-1.,3.)); gl_Position=vec4(p[gl_VertexID],0.,1.); }`;
-  const fs = `#version 300 es
-  precision highp float; out vec4 fragColor;
-  uniform vec2 uRes; uniform float uTime;
-  void main(){
-    vec2 uv=(gl_FragCoord.xy-0.5*uRes)/uRes.y;
-    float r=length(uv); float ang=atan(uv.y,uv.x);
-    // faint monochrome telemetry grid
-    vec2 g=abs(fract(uv*7.0)-0.5); float grid=smoothstep(0.47,0.5,max(g.x,g.y));
-    // rotating fine ring ticks
-    float tick=abs(sin(ang*36.0+uTime*0.4)); float rings=smoothstep(0.92,1.0,tick)*smoothstep(0.75,0.0,r);
-    vec3 col=vec3(0.78)*grid*0.05;                 // white grid, very faint
-    vec3 lime=vec3(0.851,1.0,0.0);
-    col+=lime*exp(-r*3.2)*0.45;                    // lime core glow
-    col+=lime*rings*0.12;                          // lime ring ticks
-    col*=smoothstep(1.25,0.2,r);                   // vignette
-    float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+uTime)*43758.5453);
-    col+=(n-0.5)*0.02;
-    fragColor=vec4(max(col,0.0),1.0);
-  }`;
-  function compile(t,s){const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))return null;return sh;}
-  const p=gl.createProgram();const vS=compile(gl.VERTEX_SHADER,vs),fS=compile(gl.FRAGMENT_SHADER,fs);
-  if(!vS||!fS)return; gl.attachShader(p,vS);gl.attachShader(p,fS);gl.linkProgram(p);
-  if(!gl.getProgramParameter(p,gl.LINK_STATUS))return; gl.useProgram(p);
-  const uRes=gl.getUniformLocation(p,'uRes'), uTime=gl.getUniformLocation(p,'uTime');
-  function resize(){const dpr=Math.min(devicePixelRatio||1,2);const w=canvas.clientWidth*dpr,h=canvas.clientHeight*dpr;
-    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}gl.uniform2f(uRes,w,h);}
-  addEventListener('resize',resize);resize();
-  const start=performance.now();let raf;
-  function frame(now){resize();gl.uniform1f(uTime,(now-start)/1000);gl.drawArrays(gl.TRIANGLES,0,3);raf=requestAnimationFrame(frame);}
-  new IntersectionObserver(([e])=>{ if(e.isIntersecting){if(!raf)raf=requestAnimationFrame(frame);}else if(raf){cancelAnimationFrame(raf);raf=null;} },{threshold:0}).observe(canvas);
-})();
-
-/* ── Custom cursor (desktop pointer only) ─────────────────────── */
-if (!isTouch && !reduceMotion) {
-  const ring = document.getElementById('cursor'), dot = document.getElementById('cursor-dot');
-  let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
-  addEventListener('pointermove',(e)=>{mx=e.clientX;my=e.clientY;dot.style.transform=`translate(${mx}px,${my}px) translate(-50%,-50%)`;});
-  (function loop(){ rx+=(mx-rx)*0.18; ry+=(my-ry)*0.18; ring.style.transform=`translate(${rx}px,${ry}px) translate(-50%,-50%)`; requestAnimationFrame(loop); })();
-  document.querySelectorAll('a,button,[data-cursor]').forEach(el=>{
-    el.addEventListener('pointerenter',()=>ring.classList.add('is-hover'));
-    el.addEventListener('pointerleave',()=>ring.classList.remove('is-hover'));
-  });
-}
-
-/* ── Telemetry readouts: clock + scroll % ─────────────────────── */
-(function telemetry(){
-  const clock=document.getElementById('clock'), pct=document.getElementById('rail-pct');
-  setInterval(()=>{ if(clock){const d=new Date();clock.textContent=d.toTimeString().slice(0,8);} },1000);
-  gsap.to('#progress',{scaleX:1,ease:'none',scrollTrigger:{start:0,end:'max',scrub:0.3}});
-  ScrollTrigger.create({start:0,end:'max',onUpdate:(s)=>{ if(pct) pct.textContent=String(Math.round(s.progress*100)).padStart(3,'0')+'%'; }});
-})();
-
-/* ── Anchor navigation via Lenis ──────────────────────────────── */
-document.querySelectorAll('[data-scroll]').forEach((a)=>{
-  a.addEventListener('click',(e)=>{ const id=a.getAttribute('href'); if(!id||!id.startsWith('#'))return; e.preventDefault();
-    const t=document.querySelector(id); if(lenis) lenis.scrollTo(t,{offset:0}); else t.scrollIntoView({behavior:reduceMotion?'auto':'smooth'}); });
-});
-
-/* ── Hero intro: kinetic masked wordmark ─────────────────────── */
-(function heroText(){
-  const h1=document.querySelector('.wordmark');
-  const text=h1.textContent.trim(); h1.textContent='';
-  const inners=[];
-  [...text].forEach(ch=>{ const w=document.createElement('span'); w.className='char';
-    const i=document.createElement('span'); i.className='char-inner'; i.textContent= ch===' '?'\u00A0':ch; w.appendChild(i); h1.appendChild(w); inners.push(i); });
-  if(reduceMotion){ gsap.set(inners,{yPercent:0}); return; }
-  gsap.from(inners,{yPercent:115,duration:1.05,ease:'power4.out',stagger:0.06,delay:0.15});
-  gsap.from('[data-hero="badge"]',{y:18,autoAlpha:0,duration:.7,delay:.1,ease:'power3.out'});
-  gsap.from('[data-hero="tag"]',{y:24,autoAlpha:0,duration:.8,delay:.55,ease:'power3.out'});
-  gsap.from('[data-hero="cta"]',{y:24,autoAlpha:0,duration:.8,delay:.7,ease:'power3.out'});
-})();
-
-/* ── SECTION 2: Pinned Social Hub (cycles 01→02→03) ──────────── */
-(function initHub(){
-  const hub=document.getElementById('hub'), cards=gsap.utils.toArray('#hub .hub-card'), dotsWrap=document.getElementById('hub-dots'), N=cards.length;
-  if(N===0)return;
-  const dots=cards.map(()=>{const d=document.createElement('span');dotsWrap.appendChild(d);return d;});
-  function paint(active){ dots.forEach((d,i)=>{ d.className='h-2 rounded-full transition-all duration-300 '+(i===active?'bg-accent w-6':'bg-white/20 w-2'); }); }
-  if(reduceMotion){ paint(N-1); return; }
-  hub.classList.add('is-pinned');
-  cards.forEach((c,i)=>gsap.set(c,{autoAlpha:i===0?1:0,yPercent:i===0?0:22,scale:i===0?1:0.94}));
-  paint(0);
-  const tl=gsap.timeline({scrollTrigger:{trigger:hub,start:'top top',end:'+='+(N*90)+'%',pin:true,scrub:CONFIG.scrub,anticipatePin:1,
-    onUpdate:(self)=>paint(Math.min(N-1,Math.floor(self.progress*N)))}});
-  for(let k=0;k<N-1;k++){
-    tl.to(cards[k],{autoAlpha:0,yPercent:-22,scale:0.94,ease:'power2.in',duration:0.5},k);
-    tl.fromTo(cards[k+1],{autoAlpha:0,yPercent:22,scale:0.94},{autoAlpha:1,yPercent:0,scale:1,ease:'power2.out',duration:0.5},k);
-    tl.to({},{duration:0.5},k+0.5);
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
+      gsap.ticker.lagSmoothing(0);
+    } catch (e) { lenis = null; }
   }
-  tl.to({},{duration:0.4});
-})();
 
-/* ── SECTION 3: Featured horizontal scroll (pin + scrub) ──────── */
-(function initFeatured(){
-  const section=document.getElementById('featured'), track=section.querySelector('.track');
-  if(!track)return;
-  const getAmount=()=>Math.max(0,track.scrollWidth-window.innerWidth);
-  if(reduceMotion)return;
-  section.classList.add('is-pinned');
-  gsap.to(track,{x:()=>-getAmount(),ease:'none',scrollTrigger:{trigger:section,start:'top top',end:()=>'+='+getAmount(),pin:true,scrub:CONFIG.scrub,anticipatePin:1,invalidateOnRefresh:true}});
-})();
+  /* ---------- native anchors -> smooth scroll ---------- */
+  document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var target = document.querySelector(a.getAttribute('href'));
+      if (!target) return;
+      e.preventDefault();
+      if (lenis) lenis.scrollTo(target, { offset: 0 });
+      else target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
 
-/* ── Copy collab email ───────────────────────────────────────── */
-(function copyEmail(){
-  const btn=document.getElementById('copy-email'); if(!btn)return;
-  const email=btn.dataset.email, state=document.getElementById('copy-state');
-  btn.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(email); if(state)state.textContent='COPIED'; setTimeout(()=>state&&(state.textContent=''),1600);}catch(e){} });
-})();
+  /* ---------- fit giant words edge-to-edge (no build step math) ---------- */
+  function fitText() {
+    ['.hero-type-bg', '.hero-type-fg', '.wordmark'].forEach(function (sel) {
+      var el = document.querySelector(sel);
+      if (!el) return;
+      var cur = el.scrollWidth || el.getBoundingClientRect().width;
+      if (!cur || isNaN(cur)) return;
+      var curFs = parseFloat(getComputedStyle(el).fontSize);
+      /* bg layer is fit slightly LARGER so it peeks out behind the lime outline */
+      var target = window.innerWidth * (sel === '.hero-type-bg' ? 1.045 : 0.97);
+      el.style.fontSize = Math.max(18, curFs * (target / cur)) + 'px';
+    });
+    /* directory names: fit inside their column */
+    document.querySelectorAll('.ch-row .flex-1').forEach(function (el) {
+      var target = el.clientWidth;
+      if (!target) return;
+      var cur = el.scrollWidth;
+      if (!cur || cur <= target) return;
+      var curFs = parseFloat(getComputedStyle(el).fontSize);
+      el.style.fontSize = Math.max(18, curFs * (target / cur) * 0.98) + 'px';
+    });
+  }
+  fitText();
+  window.addEventListener('resize', fitText);
+  window.addEventListener('load', fitText);
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fitText); }
 
-/* ── Recalc after fonts load ─────────────────────────────────── */
-function refresh(){ ScrollTrigger.refresh(); }
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refresh);
-addEventListener('load',refresh); setTimeout(refresh,600);
+  /* ---------- Scroll-driven animation ---------- */
+  var hero = document.getElementById('hero');
+  var kinetic = document.getElementById('kinetic');
+  var track = document.getElementById('kinetic-track');
+  var ghost = document.getElementById('marquee-ghost');
+
+  if (window.gsap && window.ScrollTrigger && !reduced) {
+    gsap.registerPlugin(ScrollTrigger);
+
+    /* HERO parallax: bg type drifts up, portrait grows, fg type drifts down, tags exit */
+    var heroTl = gsap.timeline({
+      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 15%', scrub: 0.8 }
+    });
+    heroTl
+      .to('.hero-type-bg', { y: -90, opacity: 0.35, ease: 'none' }, 0)
+      .to('#portrait-wrap', { y: 42, scale: 1.055, ease: 'none' }, 0)
+      .to('.hero-type-fg', { y: 105, opacity: 0.9, ease: 'none' }, 0)
+      .to('.hero-tag', { opacity: 0, y: -24, ease: 'power1.out', duration: 0.4 }, 0);
+
+    /* KINETIC BAND: pinned + scrubbed horizontal sweep */
+    var amount = function () { return track.scrollWidth - window.innerWidth + 10; };
+    var bandTl = gsap.timeline({
+      scrollTrigger: { trigger: kinetic, start: 'top top', end: '+=170%', pin: true, scrub: 1 }
+    });
+    bandTl
+      .fromTo(track, { x: 0 }, { x: function () { return -(amount()) }, ease: 'none' }, 0)
+      .fromTo(ghost, { x: () => 90, opacity: 0 }, { x: function () { return -(amount() * 1.08) }, opacity: 0.45, ease: 'none' }, 0);
+
+    /* DIRECTORY rows: rise in on entry */
+    gsap.utils.toArray('.ch-row').forEach(function (row) {
+      gsap.from(row, {
+        y: 70, opacity: 0, duration: 1, ease: 'power3.out',
+        scrollTrigger: { trigger: row, start: 'top 88%', once: true }
+      });
+    });
+
+    /* FOOTER wordmark: rises into place */
+    gsap.from('#footer .wordmark', {
+      y: 110, opacity: 0, duration: 1.1, ease: 'power3.out',
+      scrollTrigger: { trigger: '#footer', start: 'top 88%', once: true }
+    });
+
+    /* CENTERPIECE slow breathing */
+    var portraitSvg = document.querySelector('#portrait-wrap svg');
+    if (portraitSvg) {
+      gsap.to(portraitSvg, {
+        scale: 1.02, transformOrigin: '50% 100%', duration: 3.4,
+        yoyo: true, repeat: -1, ease: 'sine.inOut'
+      });
+    }
+
+    /* place/refresh after fonts + images settle */
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
+    }
+    window.addEventListener('load', function () { ScrollTrigger.refresh(); });
+  }
+
+  /* ---------- custom cursor ---------- */
+  var cursor = document.getElementById('cursor');
+  if (cursor && finePointer && !reduced) {
+    document.documentElement.classList.add('has-cursor');
+    var mx = -40, my = -40, cx = -40, cy = -40;
+    window.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
+
+    function cursorTick() {
+      cx += (mx - cx) * 0.25;
+      cy += (my - cy) * 0.25;
+      cursor.style.transform = 'translate(' + cx + 'px,' + cy + 'px) translate(-50%,-50%)';
+      requestAnimationFrame(cursorTick);
+    }
+    requestAnimationFrame(cursorTick);
+
+    document.querySelectorAll('a, button, [data-cursor-big]').forEach(function (el) {
+      el.addEventListener('pointerenter', function () { cursor.classList.add('is-grow'); });
+      el.addEventListener('pointerleave', function () { cursor.classList.remove('is-grow'); });
+    });
+  } else if (cursor) {
+    cursor.style.display = 'none';
+  }
+
+  /* ---------- floating preview label (directory) ---------- */
+  var tip = document.getElementById('tip');
+  var directory = document.getElementById('directory');
+  if (tip && directory && finePointer && !reduced) {
+    var tipOn = false;
+    var tx = 0, ty = 0, tcurX = 0, tcurY = 0;
+
+    directory.addEventListener('pointermove', function (e) {
+      tx = e.clientX; ty = e.clientY;
+    }, { passive: true });
+
+    function tipTick() {
+      tcurX += (tx - tcurX) * 0.18;
+      tcurY += (ty - tcurY) * 0.18;
+      tip.style.left = tcurX + 'px';
+      tip.style.top = tcurY + 'px';
+      requestAnimationFrame(tipTick);
+    }
+    requestAnimationFrame(tipTick);
+
+    directory.querySelectorAll('.ch-row').forEach(function (row) {
+      row.addEventListener('pointerenter', function () {
+        tip.textContent = row.getAttribute('data-tip') || '';
+        tip.classList.add('is-visible');
+        tipOn = true;
+      });
+      row.addEventListener('pointerleave', function () {
+        tip.classList.remove('is-visible');
+        tipOn = false;
+      });
+    });
+  } else if (tip) {
+    tip.style.display = 'none';
+  }
+})();
 </script>
+
 </body>
 </html>
