@@ -67,6 +67,27 @@
   @media (pointer: coarse), (prefers-reduced-motion: reduce) { #cursor { display: none; } }
 
   /* ---------- centerpiece ---------- */
+  /* ---------- hero background texture (grain) ---------- */
+  .hero-texture {
+    position: absolute; inset: -6% -4%; z-index: 0;
+    width: 108%; height: 112%; object-fit: cover;
+    opacity: 0.14; filter: grayscale(1) contrast(1.35) brightness(0.9);
+    pointer-events: none;
+  }
+  .hero-vignette {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(78% 78% at 50% 46%, transparent 42%, rgba(9,9,11,.9) 100%),
+                linear-gradient(to bottom, rgba(9,9,11,.55), transparent 30%, transparent 76%, rgba(9,9,11,.66));
+  }
+
+  /* ---------- centerpiece portrait ---------- */
+  .portrait-img {
+    width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%;
+    display: block; user-select: none; -webkit-user-drag: none;
+    -webkit-mask-image: radial-gradient(70% 86% at 50% 52%, black 40%, transparent 96%);
+            mask-image: radial-gradient(70% 86% at 50% 52%, black 40%, transparent 96%);
+  }
+
   #portrait-wrap { position: relative; }
   #portrait-wrap::before {
     content: ''; position: absolute; inset: -22%;
@@ -154,28 +175,25 @@
     </div>
 
     <!-- ==============================================================
-         CENTERPIECE PORTRAIT SLOT — LAND HERE FOR YOUR ARTWORK
-         ==============================================================
-         Drop your own transparent PNG portrait into this slot:
-          - replace the <div class="portrait-fallback"> block with
-            <img src="./portrait.png" alt="MACVOLZ portrait"
-                 style="width:100%;height:100%;object-fit:contain;display:block;">
-            (PNG, roughly 3:4 vertical, transparent background)
-         Drop your own looping Blender render instead:
-          - replace the <div class="portrait-fallback"> block with
-            <video autoplay muted loop playsinline
-                   style="width:100%;height:100%;object-fit:cover;display:block;">
-              <source src="./render.mp4" type="video/mp4">
-              <source src="./render.webm" type="video/webm">
-            </video>
-         Place the file in this same folder and use a relative path.
-         The silhouette below is a temporary dark-studio placeholder.
+         BACKGROUND TEXTURE — subtle film-grain photo layer behind all type
+         ============================================================== -->
+    <img class="hero-texture" src="./texture.jpg" alt="" aria-hidden="true" loading="eager">
+    <div class="hero-vignette" aria-hidden="true"></div>
+
+    <!-- ==============================================================
+         CENTERPIECE PORTRAIT — anchored to the dark-studio silhouette
+         Drop in a different portrait (or a looping Blender .mp4/.webm)
+         by simply swapping the src below and updating the markup hint.
          ============================================================== -->
     <div id="portrait-wrap"
          class="relative z-10 flex items-center justify-center parallax-subject"
          style="height: min(74vh, 108vw); aspect-ratio: 3 / 4;">
-      <div class="portrait-fallback w-full h-full">
-        <!-- _fallback_ silhouette -->
+      <!-- REAL PORTRAIT slot -->
+      <img class="portrait-img" src="./portrait.jpg" alt="MACVOLZ — Indian Gaming Creator"
+           width="1920" height="1080" loading="eager" decoding="async"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+      <!-- fallback: silhouette shown if the portrait cannot load -->
+      <div class="portrait-fallback w-full h-full" style="display:none;position:absolute;inset:0;" aria-hidden="true">
         <svg viewBox="0 0 320 440" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
              style="width:100%;height:100%;display:block;">
           <defs>
@@ -433,10 +451,10 @@
       scrollTrigger: { trigger: '#footer', start: 'top 88%', once: true }
     });
 
-    /* CENTERPIECE slow breathing */
-    var portraitSvg = document.querySelector('#portrait-wrap svg');
-    if (portraitSvg) {
-      gsap.to(portraitSvg, {
+    /* CENTERPIECE slow breathing (img or fallback svg) */
+    var portraitEl = document.querySelector('#portrait-wrap .portrait-img, #portrait-wrap svg');
+    if (portraitEl) {
+      gsap.to(portraitEl, {
         scale: 1.02, transformOrigin: '50% 100%', duration: 3.4,
         yoyo: true, repeat: -1, ease: 'sine.inOut'
       });
