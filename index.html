@@ -80,15 +80,39 @@
                 linear-gradient(to bottom, rgba(9,9,11,.55), transparent 30%, transparent 76%, rgba(9,9,11,.66));
   }
 
-  /* ---------- centerpiece portrait ---------- */
-  .portrait-img {
-    width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%;
-    display: block; user-select: none; -webkit-user-drag: none;
-    -webkit-mask-image: radial-gradient(70% 86% at 50% 52%, black 40%, transparent 96%);
-            mask-image: radial-gradient(70% 86% at 50% 52%, black 40%, transparent 96%);
+  /* ---------- centerpiece portrait (liquid reveal) ---------- */
+  #portrait-wrap {
+    position: relative;
+    --mx: 50%; --my: 50%; --r: 0px;
   }
-
-  #portrait-wrap { position: relative; }
+  .portrait-stack { position: absolute; inset: 0; }
+  .portrait-stack.liquid { filter: url(#liquid-filter); }
+  .portrait-layer {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    user-select: none; -webkit-user-drag: none; display: block;
+    pointer-events: none;
+  }
+  .portrait-base {
+    -webkit-mask-image: radial-gradient(circle var(--r, 0px) at var(--mx, 50%) var(--my, 50%), transparent 0%, transparent 62%, black 100%);
+            mask-image: radial-gradient(circle var(--r, 0px) at var(--mx, 50%) var(--my, 50%), transparent 0%, transparent 62%, black 100%);
+    will-change: mask-image;
+  }
+  #portrait-wrap.touch-revealed .portrait-base { opacity: 0; }
+  .portrait-base { transition: opacity .45s ease; }
+  .portrait-fallback { position: absolute; inset: 0; z-index: 1; }
+  .portrait-hint {
+    position: absolute; bottom: 1.6vh; left: 50%; transform: translateX(-50%);
+    z-index: 30; pointer-events: none; white-space: nowrap;
+    font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: .28em; text-transform: uppercase;
+    color: rgba(244,244,240,.62); text-shadow: 0 1px 6px rgba(9,9,11,.9);
+    transition: opacity .3s ease;
+  }
+  @media (hover: hover) and (pointer: fine) { .portrait-hint { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .portrait-stack.liquid { filter: none; } }
+  /* broken-portrait fallback (both images failed) */
+  .portrait-broken .portrait-stack { display: none; }
+  .portrait-broken .portrait-fallback { display: block !important; }
+  .portrait-broken .portrait-hint { display: none !important; }
   #portrait-wrap::before {
     content: ''; position: absolute; inset: -22%;
     background: radial-gradient(46% 52% at 50% 50%, rgba(210,255,0,.13), transparent 72%);
@@ -151,6 +175,18 @@
 <!-- floating preview label (directory rows) -->
 <div id="tip" aria-hidden="true"></div>
 
+<!-- =================================================================
+     LIQUID FILTER — feTurbulence + feDisplacementMap organic ripple
+================================================================= -->
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;left:0;top:0">
+  <defs>
+    <filter id="liquid-filter" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.013 0.02" numOctaves="3" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="34" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
 <main>
 
   <!-- =================================================================
@@ -188,12 +224,21 @@
     <div id="portrait-wrap"
          class="relative z-10 flex items-center justify-center parallax-subject"
          style="height: min(74vh, 108vw); aspect-ratio: 3 / 4;">
-      <!-- REAL PORTRAIT slot -->
-      <img class="portrait-img" src="./portrait.jpg" alt="MACVOLZ — Indian Gaming Creator"
-           width="1920" height="1080" loading="eager" decoding="async"
-           onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
-      <!-- fallback: silhouette shown if the portrait cannot load -->
-      <div class="portrait-fallback w-full h-full" style="display:none;position:absolute;inset:0;" aria-hidden="true">
+      <!--
+        LIQUID REVEAL — two transparent cutout PNGs stacked in the same frame.
+        DRIVER LOOK (bottom): ./portrait-driver.png — color portrait, revealed by the liquid mask
+        BASE (top):           ./portrait-bw.png   — black & white portrait (default state)
+        Both images share identical framing — same src, same wrapper, object-fit: cover.
+        Swap paths by editing the two <img src="..."> below. No other changes needed.
+      -->
+      <div class="portrait-stack" id="portrait-stack">
+        <img class="portrait-layer" src="./portrait-driver.png" alt="" aria-hidden="true" loading="eager" decoding="async" draggable="false" width="1536" height="1024">
+        <img class="portrait-layer portrait-base" src="./portrait-bw.png" alt="MACVOLZ — Indian Gaming Creator" loading="eager" decoding="async" draggable="false" width="1536" height="1024"
+             onerror="this.closest('#portrait-wrap').classList.add('portrait-broken');">
+      </div>
+      <div class="portrait-hint" aria-hidden="true">TAP TO REVEAL DRIVER LOOK</div>
+      <!-- fallback silhouette shown only if the portrait cannot load -->
+      <div class="portrait-fallback" style="display:none;" aria-hidden="true">
         <svg viewBox="0 0 320 440" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
              style="width:100%;height:100%;display:block;">
           <defs>
@@ -227,7 +272,6 @@
           <path d="M104 356 H216" stroke="#d2ff00" stroke-width="2" stroke-linecap="round" opacity="0.55" filter="url(#soft)"/>
         </svg>
       </div>
-      <!-- /portrait-fallback -->
     </div>
 
     <!-- FRONT LAYER — gigantic lime outline MACVOLZ, crossing the subject -->
@@ -452,7 +496,7 @@
     });
 
     /* CENTERPIECE slow breathing (img or fallback svg) */
-    var portraitEl = document.querySelector('#portrait-wrap .portrait-img, #portrait-wrap svg');
+    var portraitEl = document.querySelector('#portrait-wrap .portrait-stack');
     if (portraitEl) {
       gsap.to(portraitEl, {
         scale: 1.02, transformOrigin: '50% 100%', duration: 3.4,
@@ -523,6 +567,79 @@
     });
   } else if (tip) {
     tip.style.display = 'none';
+  }
+
+  /* ---------- liquid reveal (hero portrait) ---------- */
+  var wrap = document.getElementById('portrait-wrap');
+  var stack = document.getElementById('portrait-stack');
+  if (wrap && stack && !reduced) {
+    var liquidActive = false;
+    var target = { x: 0, y: 0 }, cur = { x: 0, y: 0 }, frame = { w: 0, h: 0 };
+    var baseR = 200, radius = 0, targetRadius = 0;
+    var lastPos = null, vel = 0, lastTime = 0;
+
+    function measure() {
+      var r = wrap.getBoundingClientRect();
+      frame.w = r.width; frame.h = r.height;
+      baseR = Math.min(frame.w, frame.h) * 0.66;
+    }
+    measure();
+    window.addEventListener('resize', measure);
+
+    function setVars() {
+      wrap.style.setProperty('--mx', cur.x + 'px');
+      wrap.style.setProperty('--my', cur.y + 'px');
+      wrap.style.setProperty('--r', radius + 'px');
+    }
+
+    if (!finePointer) {
+      /* touch / coarse: tap-to-toggle driver look */
+      wrap.addEventListener('click', function () {
+        wrap.classList.toggle('touch-revealed');
+        stack.classList.remove('liquid');
+      });
+    } else {
+      /* fine pointer: organic cursor-driven liquid reveal */
+      stack.classList.add('liquid');
+      wrap.addEventListener('pointerenter', function (e) {
+        liquidActive = true;
+        var r = wrap.getBoundingClientRect();
+        target.x = e.clientX - r.left; target.y = e.clientY - r.top;
+        cur.x = target.x; cur.y = target.y;
+        targetRadius = baseR;
+        setVars();
+      });
+      wrap.addEventListener('pointermove', function (e) {
+        var r = wrap.getBoundingClientRect();
+        var px = e.clientX - r.left, py = e.clientY - r.top;
+        var now = performance.now();
+        if (lastPos) {
+          var dt = Math.max(8, now - lastTime);
+          var d = Math.hypot(px - lastPos.x, py - lastPos.y);
+          vel = vel * 0.72 + (d / dt) * 0.28;
+          targetRadius = baseR + Math.min(vel * 46, 96);
+        }
+        lastPos = { x: px, y: py }; lastTime = now;
+        target.x = px; target.y = py;
+      });
+      wrap.addEventListener('pointerleave', function () {
+        liquidActive = false;
+        vel = 0; lastPos = null;
+        targetRadius = 0;
+      });
+      wrap.addEventListener('pointercancel', function () {
+        liquidActive = false; targetRadius = 0;
+      });
+
+      (function liquidTick() {
+        cur.x += (target.x - cur.x) * (liquidActive ? 0.22 : 0.12);
+        cur.y += (target.y - cur.y) * (liquidActive ? 0.22 : 0.12);
+        radius += (targetRadius - radius) * 0.14;
+        if (radius < 0.5 && targetRadius <= 0 && !liquidActive) { radius = 0; }
+        setVars();
+        requestAnimationFrame(liquidTick);
+      })();
+    }
   }
 })();
 </script>
