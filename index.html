@@ -88,7 +88,7 @@
   .portrait-stack { position: absolute; inset: 0; }
   .portrait-stack.liquid { filter: url(#liquid-filter); }
   .portrait-layer {
-    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
     user-select: none; -webkit-user-drag: none; display: block;
     pointer-events: none;
   }
@@ -163,6 +163,61 @@
     #tip { display: none !important; }
     .stroke-offwhite, .stroke-lime { -webkit-text-stroke-width: 1px; }
   }
+
+  /* ==================================================================
+     MOBILE HERO REDESIGN — stacked layout, image on top, text below
+     Rules are ID-scoped (#hero) so they reliably win over the Tailwind
+     utility classes; #portrait-wrap inline size is overridden with
+     !important.
+  ================================================================== */
+  @media (max-width: 767px) {
+    #hero {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 3.4vh;
+      height: auto;
+      min-height: 100dvh;
+      padding: 2.9rem 0 5.6rem;
+      overflow: hidden;
+    }
+    /* drop the giant background outline type — too much noise on small screens */
+    #hero .hero-bg-layer { display: none; }
+    /* the big lime MACVOLZ sits BELOW the image, edge-to-edge like the rest */
+    #hero .hero-front-layer {
+      position: static;
+      transform: none;
+      inset: auto;
+      z-index: 20;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    #hero .hero-type-fg { font-size: 15.5vw; line-height: .84; }
+
+    /* portrait: full image, never cropped — 16:9 frame on a phone */
+    #portrait-wrap {
+      height: auto !important;
+      width: min(96vw, 540px);
+      aspect-ratio: 16 / 9 !important;
+      max-height: none !important;
+      flex-shrink: 0;
+      align-self: center;
+    }
+    /* reveal is a tap on the phone — no liquid cursor on touch devices at all */
+    /* (kept identical on desktop; mobile is tap-to-toggle by default anyway) */
+    .hero-tag { font-size: 8px !important; letter-spacing: .18em !important; }
+    /* corner coordinate tags: hidden to reduce clutter on small screens */
+    #hero .hero-corner-bottom { display: none; }
+    /* dim the grain a little on phones */
+    .hero-texture { opacity: 0.10; }
+    .hero-vignette {
+      background: radial-gradient(90% 80% at 50% 44%, transparent 50%, rgba(9,9,11,.82) 100%),
+                  linear-gradient(to bottom, rgba(9,9,11,.5), transparent 26%, transparent 74%, rgba(9,9,11,.62));
+    }
+  }
 </style>
 </head>
 
@@ -203,7 +258,7 @@
     <span class="absolute top-0 bottom-0 right-0 w-px bg-hair" aria-hidden="true"></span>
 
     <!-- BACK LAYER — gigantic outline MACVOLZ, behind the subject -->
-    <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 z-0 flex justify-center pointer-events-none">
+    <div class="hero-bg-layer absolute inset-x-0 top-1/2 -translate-y-1/2 z-0 flex justify-center pointer-events-none">
       <h1 class="hero-type-bg stroke-offwhite font-display font-extrabold uppercase text-center whitespace-nowrap select-none w-max"
           style="font-size: 19vw; line-height: .8; letter-spacing: -.045em;" aria-hidden="true">
         MACVOLZ
@@ -223,23 +278,25 @@
          ============================================================== -->
     <div id="portrait-wrap"
          class="relative z-10 flex items-center justify-center parallax-subject"
-         style="height: min(74vh, 108vw); aspect-ratio: 3 / 4;">
+         style="height: min(68vh, calc(92vw * 9 / 16)); aspect-ratio: 16 / 9;">
       <!--
         LIQUID REVEAL — two transparent cutout PNGs stacked in the same frame.
         DRIVER LOOK (bottom): ./portrait-driver.png — color portrait, revealed by the liquid mask
         BASE (top):           ./portrait-bw.png   — black & white portrait (default state)
-        Both images share identical framing — same src, same wrapper, object-fit: cover.
+        Both images share identical framing — same 16:9 aspect, object-fit: contain.
+        NOTHING IS CROPPED: the image is always shown in full, both layers exactly aligned.
         Swap paths by editing the two <img src="..."> below. No other changes needed.
       -->
       <div class="portrait-stack" id="portrait-stack">
-        <img class="portrait-layer" src="./portrait-driver.png" alt="" aria-hidden="true" loading="eager" decoding="async" draggable="false" width="1536" height="1024">
-        <img class="portrait-layer portrait-base" src="./portrait-bw.png" alt="MACVOLZ — Indian Gaming Creator" loading="eager" decoding="async" draggable="false" width="1536" height="1024"
+        <img class="portrait-layer" src="./portrait-driver.png" alt="" aria-hidden="true" loading="eager" decoding="async" draggable="false" width="1536" height="864">
+        <img class="portrait-layer portrait-base" src="./portrait-bw.png" alt="MACVOLZ — Indian Gaming Creator" loading="eager" decoding="async" draggable="false" width="1536" height="864"
              onerror="this.closest('#portrait-wrap').classList.add('portrait-broken');">
       </div>
       <div class="portrait-hint" aria-hidden="true">TAP TO REVEAL DRIVER LOOK</div>
       <!-- fallback silhouette shown only if the portrait cannot load -->
       <div class="portrait-fallback" style="display:none;" aria-hidden="true">
         <svg viewBox="0 0 320 440" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
+             preserveAspectRatio="xMidYMax meet"
              style="width:100%;height:100%;display:block;">
           <defs>
             <radialGradient id="backlight" cx="50%" cy="42%" r="55%">
@@ -275,7 +332,7 @@
     </div>
 
     <!-- FRONT LAYER — gigantic lime outline MACVOLZ, crossing the subject -->
-    <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 z-20 flex justify-center pointer-events-none">
+    <div class="hero-front-layer absolute inset-x-0 top-1/2 -translate-y-1/2 z-20 flex justify-center pointer-events-none">
       <h1 class="hero-type-fg stroke-lime font-display font-extrabold uppercase text-center whitespace-nowrap select-none w-max pointer-events-none"
           style="font-size: 19vw; line-height: .8; letter-spacing: -.045em;" aria-hidden="true">
         MACVOLZ
@@ -285,8 +342,8 @@
     <!-- tiny telemetry corner tags -->
     <span class="hero-tag absolute top-5 left-6 z-30 font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/70">MACVOLZ</span>
     <span class="hero-tag absolute top-5 right-6 z-30 font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/70">YOUTUBE • INSTAGRAM</span>
-    <span class="hero-tag absolute bottom-6 left-6 z-30 font-mono text-[10px] tracking-[.18em] text-offwhite/40">26.14°N&nbsp;91.74°E</span>
-    <span class="hero-tag absolute bottom-6 right-6 z-30 font-mono text-[10px] tracking-[.18em] text-offwhite/40">IND</span>
+    <span class="hero-tag hero-corner-bottom absolute bottom-6 left-6 z-30 font-mono text-[10px] tracking-[.18em] text-offwhite/40">26.14°N&nbsp;91.74°E</span>
+    <span class="hero-tag hero-corner-bottom absolute bottom-6 right-6 z-30 font-mono text-[10px] tracking-[.18em] text-offwhite/40">IND</span>
 
     <!-- bottom-center SCROLL cue -->
     <a href="#kinetic" id="scroll-cue" data-cursor-big
@@ -352,11 +409,11 @@
         </span>
       </a>
       <!-- ROW 03 -->
-      <a href="mailto:collab@example.com"
+      <a href="mailto:macvolzofficial@gmail.com"
          class="ch-row group flex items-center justify-between gap-6 px-6 lg:px-14 py-8 lg:py-14 border-b border-hair transition-colors duration-300" data-tip="SEND US A NOTE">
         <span class="ch-index font-mono text-xs lg:text-sm tracking-[.28em] text-offwhite/40 transition-colors duration-300 shrink-0">03</span>
         <span class="flex-1 min-w-0 font-display font-extrabold uppercase tracking-[-.02em] leading-[.9] text-[clamp(2.25rem,8.5vw,7.5rem)]">COLLAB</span>
-        <span class="ch-note hidden md:block font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/50 transition-colors duration-300 shrink-0">[collab@example.com]</span>
+        <span class="ch-note hidden md:block font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/50 transition-colors duration-300 shrink-0">MACVOLZOFFICIAL@GMAIL.COM</span>
         <span class="arrow shrink-0 transition-transform duration-300 text-offwhite">
           <svg class="w-9 h-9 lg:w-14 lg:h-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
         </span>
@@ -373,7 +430,14 @@
   ================================================================= -->
   <footer id="footer" class="relative w-full bg-obsidian overflow-hidden border-t border-hair">
 
-    <div class="relative z-10 flex items-start justify-between gap-4 px-6 lg:px-14 pt-7 pb-4">
+    <!-- services / availability strip -->
+    <div class="relative z-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 lg:px-14 pt-5 pb-4 border-b border-hair">
+      <span class="font-mono text-[9px] tracking-[.24em] uppercase text-accent">OPEN FOR WORK — EDITING &amp; FREELANCE</span>
+      <a href="mailto:macvolzofficial@gmail.com" data-cursor-big
+         class="font-mono text-[10px] tracking-[.24em] uppercase text-offwhite/70 transition-colors duration-300 hover:text-accent">MACVOLZOFFICIAL@GMAIL.COM&nbsp;↗</a>
+    </div>
+
+    <div class="relative z-10 flex items-start justify-between gap-4 px-6 lg:px-14 pt-5 pb-4">
       <span class="font-mono text-[10px] tracking-[.24em] uppercase text-offwhite/60">© 2026 MACVOLZ</span>
       <nav aria-label="Social" class="flex items-center gap-6 font-mono text-[10px] tracking-[.24em] uppercase">
         <a href="https://youtube.com/@macvolz?si=0_m1He6rrg7UlpZq" target="_blank" rel="noopener noreferrer"
@@ -594,9 +658,11 @@
 
     if (!finePointer) {
       /* touch / coarse: tap-to-toggle driver look */
+      var hint = wrap.querySelector('.portrait-hint');
       wrap.addEventListener('click', function () {
-        wrap.classList.toggle('touch-revealed');
+        var revealed = wrap.classList.toggle('touch-revealed');
         stack.classList.remove('liquid');
+        if (hint) hint.textContent = revealed ? 'TAP TO SWAP BACK' : 'TAP TO REVEAL DRIVER LOOK';
       });
     } else {
       /* fine pointer: organic cursor-driven liquid reveal */
