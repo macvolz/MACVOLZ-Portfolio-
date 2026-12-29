@@ -63,7 +63,6 @@
     .cue-line, #cursor, #tip, #cursor.is-grow { animation: none !important; }
     #tip { display: none !important; }
     .text-stroke-offwhite, .text-stroke-lime { -webkit-text-stroke-width: 1px; }
-    #portrait-stack { filter: none !important; }
     #preloader { display: none !important; }
   }
 
@@ -84,12 +83,14 @@
   ================================================================== */
   #hero { position: relative; }
 
-  /* faint film-grain silhouette + vignette (background atmosphere only) */
-  .hero-texture {
-    position: absolute; inset: -6% -4%; z-index: 0;
-    width: 108%; height: 112%; object-fit: cover;
-    opacity: 0.11; filter: grayscale(1) contrast(1.35) brightness(0.9);
-    pointer-events: none;
+  /* faint editorial grid overlay (background atmosphere only) */
+  .hero-grid {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(244,244,240,.032) 0 1px, transparent 1px 96px),
+      repeating-linear-gradient(90deg, rgba(244,244,240,.032) 0 1px, transparent 1px 96px);
+    -webkit-mask-image: radial-gradient(88% 82% at 50% 46%, black 30%, transparent 100%);
+    mask-image: radial-gradient(88% 82% at 50% 46%, black 30%, transparent 100%);
   }
   .hero-vignette {
     position: absolute; inset: 0; z-index: 0; pointer-events: none;
@@ -97,55 +98,6 @@
                 linear-gradient(to bottom, rgba(9,9,11,.55), transparent 30%, transparent 76%, rgba(9,9,11,.66));
   }
 
-  /* ---- grounded portrait (flush to the bottom edge, full color) ---- */
-  #portrait-wrap {
-    position: absolute;
-    bottom: 0; left: 50%;
-    width: min(94vw, calc(76vh * 16 / 9));
-    aspect-ratio: 16 / 9;
-    transform: translateX(-50%);
-    z-index: 10;
-    --mx: 50%; --my: 50%; --r: 0px;
-  }
-  .portrait-stack { position: absolute; inset: 0; transform-origin: 50% 100%; will-change: transform; }
-  .portrait-stack.liquid { filter: url(#liquid-filter); }
-  .portrait-layer {
-    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
-    user-select: none; -webkit-user-drag: none; display: block;
-    pointer-events: none;
-  }
-  /* BASE — the full-color cutout, always visible, no grayscale/tint */
-  .portrait-base {
-    -webkit-mask-image: radial-gradient(circle var(--r, 0px) at var(--mx, 50%) var(--my, 50%),
-      transparent 0%, transparent 44%, black 92%);
-    mask-image: radial-gradient(circle var(--r, 0px) at var(--mx, 50%) var(--my, 50%),
-      transparent 0%, transparent 44%, black 92%);
-    will-change: mask-image, transform;
-  }
-  /* REVEAL — identical framing, vivid treatment, revealed through the mask */
-  .portrait-reveal {
-    filter: saturate(1.75) contrast(1.22) brightness(1.1);
-  }
-  /* lime glow bleeding through the reveal cutout */
-  .portrait-glow {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    background: radial-gradient(circle var(--r, 0px) at var(--mx, 50%) var(--my, 50%),
-      rgba(210,255,0,.34) 0%, rgba(210,255,0,.15) 55%, rgba(210,255,0,0) 80%);
-    mix-blend-mode: screen;
-    pointer-events: none;
-    will-change: opacity;
-  }
-  /* halo behind the grounded subject */
-  #portrait-wrap::before {
-    content: ''; position: absolute; inset: -22%;
-    background: radial-gradient(46% 52% at 50% 50%, rgba(210,255,0,.17), transparent 72%);
-    filter: blur(28px); z-index: -1; pointer-events: none;
-  }
-  /* fallback silhouette (both images fail) — sits inside the 16:9 frame */
-  .portrait-fallback { position: absolute; inset: 0; z-index: 1; display: none; }
-  .portrait-broken .portrait-stack { display: none; }
-  .portrait-broken .portrait-fallback { display: block; }
-  .portrait-broken .portrait-hint { display: none !important; }
   /* ---------- mobile hardening: rows must never overflow ---------- */
   @media (max-width: 639px) {
     .ch-row-collab .arrow { display: none; }
@@ -153,18 +105,6 @@
     .copy-chip-label { display: none; }
     #copy-email[data-state="copied"] .copy-chip-label { display: none; }
   }
-
-  /* touch hint — only on coarse pointers */
-  .portrait-hint {
-    position: absolute; bottom: 2.2vh; left: 50%; transform: translateX(-50%);
-    z-index: 30; pointer-events: none; white-space: nowrap;
-    font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: .28em; text-transform: uppercase;
-    color: rgba(244,244,240,.62); text-shadow: 0 1px 6px rgba(9,9,11,.9);
-  }
-  @media (hover: none), (pointer: coarse) {
-    .portrait-hint { top: -2.4rem; bottom: auto; white-space: nowrap; }
-  }
-  @media (hover: hover) and (pointer: fine), (prefers-reduced-motion: reduce) { .portrait-hint { display: none; } }
 
   /* ---- scroll cue: vertical strip on the right edge + velocity bar ---- */
   #scroll-cue {
@@ -248,28 +188,22 @@
   .safe-bottom { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
 
   /* ==================================================================
-     MOBILE HERO (≤767px) — grounded portrait, stacked HUD
+     MOBILE HERO (≤767px) — centered type, stacked HUD
   ================================================================== */
   @media (max-width: 767px) {
     #hero { height: 100dvh; }
-    .hero-bg-layer { display: none; }
-    .hero-texture { opacity: 0.10; }
     .hero-vignette {
       background: radial-gradient(90% 80% at 50% 42%, transparent 50%, rgba(9,9,11,.82) 100%),
                   linear-gradient(to bottom, rgba(9,9,11,.5), transparent 26%, transparent 74%, rgba(9,9,11,.62));
     }
-    #portrait-wrap {
-      width: 100vw;
-      height: auto;
-      aspect-ratio: 16 / 9;
-    }
     #scroll-cue { display: none; }
-    .hero-front-layer { top: 24%; }
+    .hero-bg-layer { top: 42%; }
+    .hero-front-layer { top: 42%; }
   }
   @media (max-width: 767px) {
     .hero-tag { font-size: 8px !important; letter-spacing: .18em !important; }
     /* hide the bottom-corner coordinate tags on small screens */
-    .hero-tag.bottom-left, .hero-tag.bottom-right { display: none; }
+    .hero-tag.hero-bl, .hero-tag.hero-br { display: none; }
   }
 </style>
 </head>
@@ -291,22 +225,10 @@
 <div id="cursor" aria-hidden="true"></div>
 <div id="tip" aria-hidden="true"></div>
 
-<!-- =================================================================
-     LIQUID FILTER — feTurbulence + feDisplacementMap organic ripple
-================================================================= -->
-<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;left:0;top:0">
-  <defs>
-    <filter id="liquid-filter" x="-20%" y="-20%" width="140%" height="140%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.013 0.02" numOctaves="3" seed="7" result="noise"/>
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="34" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-  </defs>
-</svg>
-
 <main>
 
   <!-- =================================================================
-       01 / HERO — 100dvh, grounded full-color portrait + RGB layers
+       01 / HERO — 100dvh editorial typographic canvas
   ================================================================= -->
   <header id="hero" class="relative w-full h-[100dvh] overflow-hidden bg-obsidian">
 
@@ -318,82 +240,29 @@
     <span class="absolute top-0 bottom-0 left-0 w-px bg-hair" aria-hidden="true"></span>
     <span class="absolute top-0 bottom-0 right-0 w-px bg-hair" aria-hidden="true"></span>
 
-    <!-- BACK LAYER — gigantic outline MACVOLZ, behind the subject -->
-    <div class="hero-bg-layer absolute inset-x-0 top-[40%] -translate-y-1/2 z-0 flex justify-center pointer-events-none">
+    <!-- BACK LAYER — gigantic outline MACVOLZ, behind the lime type -->
+    <div class="hero-bg-layer absolute inset-x-0 top-[44%] -translate-y-1/2 z-0 flex justify-center pointer-events-none">
       <h1 class="hero-type-bg text-stroke-offwhite font-display font-extrabold uppercase text-center whitespace-nowrap select-none w-max"
           style="font-size: 19vw; line-height: .8; letter-spacing: -.045em;" aria-hidden="true">
         MACVOLZ
       </h1>
     </div>
 
-    <!-- BACKGROUND TEXTURE — faint film-grain photo layer -->
-    <img class="hero-texture" src="./texture.jpg" alt="" aria-hidden="true" loading="eager">
+    <!-- editorial grid + vignette — atmosphere without imagery -->
+    <div class="hero-grid" aria-hidden="true"></div>
     <div class="hero-vignette" aria-hidden="true"></div>
 
-    <!-- ==============================================================
-         GROUNDED PORTRAIT — full-color cutout, flush to the bottom edge
-         (bottom: 0). No grayscale/tint over the image.
-         Both layers are the same image — locked to identical framing,
-         coordinates, scale and aspect ratio. The base is masked by an
-         organic liquid blob; the vivid treatment shows beneath it.
-
-         SWAP MARKERS — edit the two <img src="..."> here to replace art:
-           BASE (top):  ./portrait-driver.png  — full-color cutout (default state)
-           REVEAL (bottom): ./portrait-driver.png  — identical image, vivid treatment
-         Keep filenames identical unless the two files are genuinely different.
-         ============================================================== -->
-    <div id="portrait-wrap" class="relative parallax-subject">
-      <div class="portrait-stack" id="portrait-stack">
-        <img id="portrait-reveal-img" class="portrait-layer portrait-reveal" src="./portrait-driver.png" alt="" aria-hidden="true" loading="eager" decoding="async" draggable="false" width="1536" height="864">
-        <div class="portrait-glow" aria-hidden="true"></div>
-        <img id="portrait-base-img" class="portrait-layer portrait-base" src="./portrait-driver.png" alt="MACVOLZ — Indian Gaming Creator" loading="eager" decoding="async" draggable="false" width="1536" height="864"
-             onerror="this.closest('#portrait-wrap').classList.add('portrait-broken');">
-      </div>
-      <!-- touch hint — hidden on fine pointers via media query -->
-      <div class="portrait-hint" aria-hidden="true">HOLD + DRAG TO REVEAL</div>
-      <!-- fallback silhouette shown only if the portrait cannot load -->
-      <div class="portrait-fallback">
-        <svg viewBox="0 0 320 440" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
-             preserveAspectRatio="xMidYMax meet"
-             style="width:100%;height:100%;display:block;">
-          <defs>
-            <radialGradient id="backlight" cx="50%" cy="42%" r="55%">
-              <stop offset="0%" stop-color="#d2ff00" stop-opacity="0.10"/>
-              <stop offset="60%" stop-color="#d2ff00" stop-opacity="0.03"/>
-              <stop offset="100%" stop-color="#d2ff00" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#343944"/>
-              <stop offset="45%" stop-color="#191c23"/>
-              <stop offset="100%" stop-color="#0c0d11"/>
-            </linearGradient>
-            <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="1.6"/>
-            </filter>
-          </defs>
-          <circle cx="160" cy="170" r="150" fill="url(#backlight)"/>
-          <path d="M14 440 C14 356 72 306 160 306 C248 306 306 356 306 440 Z" fill="url(#bodyGrad)"/>
-          <path d="M136 176 h48 v38 c0 24 -48 24 -48 0 Z" fill="url(#bodyGrad)"/>
-          <ellipse cx="160" cy="116" rx="58" ry="72" fill="url(#bodyGrad)"/>
-          <path d="M102 158 A58 72 0 0 1 152 44" stroke="#d2ff00" stroke-width="3.5" stroke-linecap="round" opacity="0.65" fill="none" filter="url(#soft)"/>
-          <path d="M14 440 C16 360 74 312 128 308" stroke="#d2ff00" stroke-width="3.5" stroke-linecap="round" opacity="0.5" fill="none" filter="url(#soft)"/>
-          <path d="M218 158 A58 72 0 0 0 168 44" stroke="#f4f4f0" stroke-width="2" stroke-linecap="round" opacity="0.35" fill="none" filter="url(#soft)"/>
-          <path d="M104 356 H216" stroke="#d2ff00" stroke-width="2" stroke-linecap="round" opacity="0.55" filter="url(#soft)"/>
-        </svg>
-      </div>
-    </div>
-
-    <!-- FRONT LAYER — gigantic lime outline MACVOLZ, crossing the subject -->
-    <div class="hero-front-layer absolute inset-x-0 top-[38%] -translate-y-1/2 z-20 flex justify-center pointer-events-none">
+    <!-- FRONT LAYER — gigantic lime outline MACVOLZ, crossing the queue -->
+    <div class="hero-front-layer absolute inset-x-0 top-[44%] -translate-y-1/2 z-20 flex justify-center pointer-events-none">
       <h1 class="hero-type-fg text-stroke-lime font-display font-extrabold uppercase text-center whitespace-nowrap select-none w-max pointer-events-none"
           style="font-size: 19vw; line-height: .8; letter-spacing: -.045em;" aria-hidden="true">
         MACVOLZ
       </h1>
     </div>
 
-    <!-- corner HUD telemetry — kept out of the subject silhouette -->
+    <!-- corner HUD telemetry — kept clear of the type layers -->
     <span class="hero-tag hero-tl absolute top-5 left-6 z-30 font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/70">LIVE&nbsp;//&nbsp;IND</span>
-    <span class="hero-tag hero-tr absolute top-5 right-6 z-30 font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/70 tabular">16:9&nbsp;·&nbsp;1536×864</span>
+    <span class="hero-tag hero-tr absolute top-5 right-6 z-30 font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/70 tabular">EST.&nbsp;2026</span>
     <span class="hero-tag hero-bl absolute bottom-6 left-6 z-30 font-mono text-[10px] tracking-[.18em] text-offwhite/40 tabular">26.14°N&nbsp;91.74°E</span>
     <span class="hero-tag hero-br absolute bottom-6 right-6 z-30 font-mono text-[10px] tracking-[.18em] text-offwhite/40">IND</span>
 
@@ -542,7 +411,7 @@
 </main>
 
 <!-- =================================================================
-     SCRIPTS — Lenis smooth scroll + GSAP + ScrollTrigger + cursor + liquid
+     SCRIPTS — Lenis smooth scroll + GSAP + ScrollTrigger + cursors
 ================================================================= -->
 <script>
 (function () {
@@ -554,19 +423,6 @@
   var LINK_YOUTUBE = 'https://youtube.com/@macvolz?si=0_m1He6rrg7UlpZq';
   var LINK_INSTAGRAM = 'https://www.instagram.com/macvolzlive?dmpr=ZDNlZDc0MzIxNw==';
   var EMAIL = 'macvolzofficial@gmail.com';
-  var PNG_BASE = './portrait-driver.png';   /* SWAP: base / full-color cutout */
-  var PNG_REVEAL = './portrait-driver.png'; /* SWAP: same image, vivid "driver" treatment */
-
-  /* SWAP MARKERS — keep the swap there: edit PNG_BASE / PNG_REVEAL above
-     and the two layers above follow. Defaults intentionally match the
-     hardcoded <img src> so no-JS rendering still shows the art. */
-  try {
-    var baseEl = document.getElementById('portrait-base-img');
-    var revealEl = document.getElementById('portrait-reveal-img');
-    if (baseEl && PNG_BASE) baseEl.src = PNG_BASE;
-    if (revealEl && PNG_REVEAL) revealEl.src = PNG_REVEAL;
-  } catch (e) {}
-
   /* state constants — keep the whole page in sync with the config above */
   try {
     var fy = document.getElementById('footer-youtube');
@@ -581,7 +437,6 @@
     var copyTextEl = document.getElementById('copy-email');
     if (copyTextEl && EMAIL) copyTextEl.setAttribute('data-copy-text', EMAIL);
   } catch (e) {}
-  var TABLE_VIEWPORTS = { motion: true };   /* kept for future break-points */
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -659,7 +514,6 @@
         .to('#preloader', { clipPath: 'inset(0 0 100% 0)', duration: 0.75, ease: 'expo.inOut' }, '+=0.15')
         .fromTo('.hero-bg-layer', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9 }, '-=0.5')
         .fromTo('.hero-front-layer', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9 }, '-=0.7')
-        .fromTo('#portrait-wrap', { y: 90, opacity: 0 }, { y: 0, opacity: 1, duration: 1.05 }, '-=0.7')
         .fromTo('.hero-tag', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.07 }, '-=0.6')
         .fromTo('#scroll-cue', { opacity: 0 }, { opacity: 1, duration: 0.5 }, '-=0.3');
       introTl = heroTlEntrance;
@@ -682,7 +536,6 @@
     });
     heroTl
       .to('.hero-bg-layer', { y: -90, opacity: 0.35, ease: 'none' }, 0)
-      .to('#portrait-wrap', { y: 46, scale: 1.04, ease: 'none' }, 0)
       .to('.hero-front-layer', { y: 80, opacity: 0.9, ease: 'none' }, 0)
       .to('.hero-tag', { opacity: 0, y: -24, ease: 'power1.out', duration: 0.4 }, 0)
       .to('#scroll-cue', { opacity: 0, duration: 0.4 }, 0);
@@ -717,15 +570,6 @@
       y: 110, opacity: 0, duration: 1.1, ease: 'power3.out',
       scrollTrigger: { trigger: '#footer', start: 'top 88%', once: true }
     });
-
-    /* slow breathing on the stack (both layers ride together) */
-    var portraitEl = document.querySelector('#portrait-wrap .portrait-stack');
-    if (portraitEl) {
-      gsap.to(portraitEl, {
-        scale: 1.02, transformOrigin: '50% 100%', duration: 3.4,
-        yoyo: true, repeat: -1, ease: 'sine.inOut'
-      });
-    }
 
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
@@ -771,120 +615,6 @@
     tip.style.display = 'none';
   }
 
-  /* ================= LIQUID / FLUID REVEAL (rAF spring physics) ================= */
-  var wrap = document.getElementById('portrait-wrap');
-  var stack = document.getElementById('portrait-stack');
-  var baseImg = document.querySelector('.portrait-base');
-  var hint = wrap ? wrap.querySelector('.portrait-hint') : null;
-
-  var liquidActive = false;
-  var blob = { x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0 };
-  var blobT = { x: 0, y: 0, r: 0 };
-  var frame = { w: 0, h: 0 };
-  var baseR = 180;
-  var pointerDown = false;
-  var lastVel = 0, lastVelTime = 0;
-  var ambientT = 0;
-
-  function measure() {
-    if (!wrap) return;
-    var r = wrap.getBoundingClientRect();
-    frame.w = r.width; frame.h = r.height;
-    baseR = Math.min(frame.w, frame.h) * 0.62;
-  }
-
-  function setVars() {
-    if (!wrap) return;
-    wrap.style.setProperty('--mx', blob.x + 'px');
-    wrap.style.setProperty('--my', blob.y + 'px');
-    wrap.style.setProperty('--r', blob.r + 'px');
-  }
-
-  if (wrap && stack && baseImg && !reduced) {
-    measure();
-    window.addEventListener('resize', measure);
-    stack.classList.add('liquid');
-
-    if (!finePointer) {
-      /* ===== TOUCH — gentle ambient idle drift + hold/drag override ===== */
-      var hintTextDefault = hint ? hint.textContent : '';
-      /* ambient idle target — a slow wandering path (no static mobile) */
-      function ambientTarget(t) {
-        var cx = frame.w * 0.5, cy = frame.h * 0.45;
-        return {
-          x: cx + Math.sin(t * 0.00062) * frame.w * 0.24,
-          y: cy + Math.cos(t * 0.00041) * frame.h * 0.24,
-          r: baseR * (0.78 + Math.sin(t * 0.00093) * 0.16)
-        };
-      }
-      wrap.addEventListener('pointerdown', function (e) {
-        pointerDown = true;
-        var r = wrap.getBoundingClientRect();
-        blobT.x = e.clientX - r.left; blobT.y = e.clientY - r.top;
-        blobT.r = baseR * 1.12;
-        if (hint) hint.textContent = 'REVEALING...';
-      }, { passive: true });
-      wrap.addEventListener('pointermove', function (e) {
-        if (!pointerDown) return;
-        var r = wrap.getBoundingClientRect();
-        blobT.x = e.clientX - r.left; blobT.y = e.clientY - r.top;
-      }, { passive: true });
-      function endTouch() {
-        pointerDown = false;
-        blobT.r = baseR * 0.9;           /* decay back to ambient rhythm */
-        if (hint) hint.textContent = hintTextDefault;
-      }
-      wrap.addEventListener('pointerup', endTouch);
-      wrap.addEventListener('pointercancel', endTouch);
-      wrap.addEventListener('pointerleave', function () { if (pointerDown) endTouch(); });
-
-      (function liquidTick() {
-        /* active override beats ambient drift */
-        if (!pointerDown) {
-          var t = ambientTarget(performance.now());
-          blobT.x = t.x; blobT.y = t.y; blobT.r = t.r;
-        }
-        stepBlob();
-        requestAnimationFrame(liquidTick);
-      })();
-    } else {
-      /* ===== FINE POINTER — cursor-driven organic reveal ===== */
-      wrap.addEventListener('pointerenter', function (e) {
-        liquidActive = true;
-        var r = wrap.getBoundingClientRect();
-        blobT.x = e.clientX - r.left; blobT.y = e.clientY - r.top;
-        blobT.r = baseR;
-        setVars();
-      }, { passive: true });
-      wrap.addEventListener('pointermove', function (e) {
-        var r = wrap.getBoundingClientRect();
-        var px = e.clientX - r.left, py = e.clientY - r.top;
-        var now = performance.now();
-        var dt = Math.max(8, now - lastVelTime);
-        var d = Math.hypot(px - blob.x, py - blob.y);
-        if (lastVelTime) {
-          lastVel = lastVel * 0.72 + (d / dt) * 0.28;
-          blobT.r = baseR + Math.min(lastVel * 46, 96);
-        }
-        lastVelTime = now;
-        blobT.x = px; blobT.y = py;
-      }, { passive: true });
-      wrap.addEventListener('pointerleave', function () {
-        liquidActive = false;
-        lastVel = 0; lastVelTime = 0;
-        blobT.r = 0;
-      });
-      wrap.addEventListener('pointercancel', function () {
-        liquidActive = false; blobT.r = 0;
-      });
-
-      (function liquidTick() {
-        stepBlob();
-        requestAnimationFrame(liquidTick);
-      })();
-    }
-  }
-
   /* ================= SCROLL VELOCITY + cue bar ================= */
   var cueBar = document.getElementById('cue-bar');
   var skewer = document.getElementById('kinetic-skewer');
@@ -925,18 +655,6 @@
     requestAnimationFrame(masterTick);
   }
 
-  function stepBlob() {
-    /* spring + damping for horizontal/vertical and radius */
-    var stiffness = 0.045, damp = 0.78;
-    blob.vx += (blobT.x - blob.x) * stiffness;
-    blob.vy += (blobT.y - blob.y) * stiffness;
-    blob.vr += (blobT.r - blob.r) * (stiffness * 0.7);
-    blob.vx *= damp; blob.vy *= damp; blob.vr *= damp;
-    blob.x += blob.vx; blob.y += blob.vy; blob.r += blob.vr;
-    if (Math.abs(blobT.r - blob.r) < 0.4 && Math.abs(blob.vr) < 0.2) blob.r = blobT.r;
-    if (Math.abs(blob.r) < 0.4 && blobT.r <= 0) blob.r = 0;
-    setVars();
-  }
   requestAnimationFrame(masterTick);
 
   /* ================= COPY EMAIL ================= */
@@ -986,7 +704,6 @@
   /* keep the hero + surfaces fresh after fonts/images settle */
   window.addEventListener('load', function () {
     fitText();
-    measure();
     if (hasGsap && !reduced && window.ScrollTrigger) ScrollTrigger.refresh();
   });
 })();
