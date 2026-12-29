@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>MACVOLZ — Indian Gaming Creator</title>
 <meta name="description" content="MACVOLZ — Indian Gaming Content Creator & YouTube Live Streamer">
 <meta name="theme-color" content="#09090b">
@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='0' fill='%2309090b'/%3E%3Ctext x='16' y='23' font-family='system-ui,sans-serif' font-weight='800' font-size='19' fill='%23d2ff00' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 
-<!-- Fonts: ultra-bold grotesk display + telemetry mono -->
+<!-- Fonts: Syne (ultra-bold grotesk display) + JetBrains Mono (telemetry) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -36,42 +36,59 @@
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js"></script>
 
 <style>
+  /* ==================================================================
+     BASE — obsidian canvas, full-bleed guard, dark color-scheme
+  ================================================================== */
+  :root { color-scheme: dark; }
   html, body { background: #09090b; }
+  html { scrollbar-gutter: stable; }
   body {
     font-family: 'Syne', ui-sans-serif, system-ui, sans-serif;
     color: #f4f4f0;
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow-x: hidden;                 /* fallback for browsers without clip */
+    overflow-x: clip;
+  }
+  main { overflow-x: clip; }
+  ::selection { background: #d2ff00; color: #09090b; }
+  .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .tabular { font-variant-numeric: tabular-nums; font-variant-ligatures: none; }
+  .text-stroke-offwhite { -webkit-text-stroke: 1.5px rgba(244, 244, 240, 0.22); color: transparent; }
+  .text-stroke-lime     { -webkit-text-stroke: 1.5px rgba(210, 255, 0, 0.92);  color: transparent; }
+  .text-stroke-obsidian { -webkit-text-stroke: 2px rgba(9, 9, 11, 0.38); color: transparent; }
+
+  /* ---------- reduced motion: kill decorative motion at the source ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .cue-line, #cursor, #tip, #cursor.is-grow { animation: none !important; }
+    #tip { display: none !important; }
+    .text-stroke-offwhite, .text-stroke-lime { -webkit-text-stroke-width: 1px; }
+    #portrait-stack { filter: none !important; }
+    #preloader { display: none !important; }
   }
 
-  ::selection { background: #d2ff00; color: #09090b; }
-
-  .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
-
-  /* ---------- outline / stroke text (hero layers + kinetic ghost) ---------- */
-  .stroke-offwhite { -webkit-text-stroke: 1.5px rgba(244, 244, 240, 0.22); color: transparent; }
-  .stroke-lime     { -webkit-text-stroke: 1.5px rgba(210, 255, 0, 0.9);  color: transparent; }
-  .stroke-obsidian { -webkit-text-stroke: 2px rgba(9, 9, 11, 0.38); color: transparent; }
-
-  /* ---------- custom cursor ---------- */
+  /* ---------- custom cursor (fine pointers only) ---------- */
   html.has-cursor, html.has-cursor a, html.has-cursor button { cursor: none; }
   #cursor {
     position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none;
     width: 10px; height: 10px; border-radius: 9999px;
     background: #d2ff00; mix-blend-mode: difference;
-    transform: translate(-50%, -50%);
-    transition: width .28s cubic-bezier(.2,.9,.2,1), height .28s cubic-bezier(.2,.9,.2,1), background .28s;
     will-change: transform;
+    transition: width .28s cubic-bezier(.2,.9,.2,1), height .28s cubic-bezier(.2,.9,.2,1), background .28s;
   }
   #cursor.is-grow { width: 58px; height: 58px; background: rgba(210,255,0,.18); border: 1px solid rgba(210,255,0,.9); }
   @media (pointer: coarse), (prefers-reduced-motion: reduce) { #cursor { display: none; } }
 
-  /* ---------- centerpiece ---------- */
-  /* ---------- hero background texture (grain) ---------- */
+  /* ==================================================================
+     02 / HERO — 100dvh full-bleed canvas
+  ================================================================== */
+  #hero { position: relative; }
+
+  /* faint film-grain silhouette + vignette (background atmosphere only) */
   .hero-texture {
     position: absolute; inset: -6% -4%; z-index: 0;
     width: 108%; height: 112%; object-fit: cover;
-    opacity: 0.14; filter: grayscale(1) contrast(1.35) brightness(0.9);
+    opacity: 0.11; filter: grayscale(1) contrast(1.35) brightness(0.9);
     pointer-events: none;
   }
   .hero-vignette {
@@ -80,143 +97,179 @@
                 linear-gradient(to bottom, rgba(9,9,11,.55), transparent 30%, transparent 76%, rgba(9,9,11,.66));
   }
 
-  /* ---------- centerpiece portrait (liquid reveal) ---------- */
+  /* ---- grounded portrait (flush to the bottom edge, full color) ---- */
   #portrait-wrap {
-    position: relative;
+    position: absolute;
+    bottom: 0; left: 50%;
+    width: min(94vw, calc(76vh * 16 / 9));
+    aspect-ratio: 16 / 9;
+    transform: translateX(-50%);
+    z-index: 10;
     --mx: 50%; --my: 50%; --r: 0px;
   }
-  .portrait-stack { position: absolute; inset: 0; }
+  .portrait-stack { position: absolute; inset: 0; transform-origin: 50% 100%; will-change: transform; }
   .portrait-stack.liquid { filter: url(#liquid-filter); }
   .portrait-layer {
     position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
     user-select: none; -webkit-user-drag: none; display: block;
     pointer-events: none;
   }
+  /* BASE — the full-color cutout, always visible, no grayscale/tint */
   .portrait-base {
-    -webkit-mask-image: radial-gradient(circle var(--r, 0px) at var(--mx, 50%) var(--my, 50%), transparent 0%, transparent 62%, black 100%);
-            mask-image: radial-gradient(circle var(--r, 0px) at var(--mx, 50%) var(--my, 50%), transparent 0%, transparent 62%, black 100%);
-    will-change: mask-image;
+    -webkit-mask-image: radial-gradient(circle var(--r, 0px) at var(--mx, 50%) var(--my, 50%),
+      transparent 0%, transparent 44%, black 92%);
+    mask-image: radial-gradient(circle var(--r, 0px) at var(--mx, 50%) var(--my, 50%),
+      transparent 0%, transparent 44%, black 92%);
+    will-change: mask-image, transform;
   }
-  #portrait-wrap.touch-revealed .portrait-base { opacity: 0; }
-  .portrait-base { transition: opacity .45s ease; }
-  .portrait-fallback { position: absolute; inset: 0; z-index: 1; }
+  /* REVEAL — identical framing, vivid treatment, revealed through the mask */
+  .portrait-reveal {
+    filter: saturate(1.75) contrast(1.22) brightness(1.1);
+  }
+  /* lime glow bleeding through the reveal cutout */
+  .portrait-glow {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle var(--r, 0px) at var(--mx, 50%) var(--my, 50%),
+      rgba(210,255,0,.34) 0%, rgba(210,255,0,.15) 55%, rgba(210,255,0,0) 80%);
+    mix-blend-mode: screen;
+    pointer-events: none;
+    will-change: opacity;
+  }
+  /* halo behind the grounded subject */
+  #portrait-wrap::before {
+    content: ''; position: absolute; inset: -22%;
+    background: radial-gradient(46% 52% at 50% 50%, rgba(210,255,0,.17), transparent 72%);
+    filter: blur(28px); z-index: -1; pointer-events: none;
+  }
+  /* fallback silhouette (both images fail) — sits inside the 16:9 frame */
+  .portrait-fallback { position: absolute; inset: 0; z-index: 1; display: none; }
+  .portrait-broken .portrait-stack { display: none; }
+  .portrait-broken .portrait-fallback { display: block; }
+  .portrait-broken .portrait-hint { display: none !important; }
+  /* ---------- mobile hardening: rows must never overflow ---------- */
+  @media (max-width: 639px) {
+    .ch-row-collab .arrow { display: none; }
+    #copy-email { padding: 0 1.1rem; min-height: 52px; }
+    .copy-chip-label { display: none; }
+    #copy-email[data-state="copied"] .copy-chip-label { display: none; }
+  }
+
+  /* touch hint — only on coarse pointers */
   .portrait-hint {
-    position: absolute; bottom: 1.6vh; left: 50%; transform: translateX(-50%);
+    position: absolute; bottom: 2.2vh; left: 50%; transform: translateX(-50%);
     z-index: 30; pointer-events: none; white-space: nowrap;
     font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: .28em; text-transform: uppercase;
     color: rgba(244,244,240,.62); text-shadow: 0 1px 6px rgba(9,9,11,.9);
-    transition: opacity .3s ease;
   }
-  @media (hover: hover) and (pointer: fine) { .portrait-hint { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .portrait-stack.liquid { filter: none; } }
-  /* broken-portrait fallback (both images failed) */
-  .portrait-broken .portrait-stack { display: none; }
-  .portrait-broken .portrait-fallback { display: block !important; }
-  .portrait-broken .portrait-hint { display: none !important; }
-  #portrait-wrap::before {
-    content: ''; position: absolute; inset: -22%;
-    background: radial-gradient(46% 52% at 50% 50%, rgba(210,255,0,.13), transparent 72%);
-    filter: blur(28px); z-index: -1; pointer-events: none;
+  @media (hover: none), (pointer: coarse) {
+    .portrait-hint { top: -2.4rem; bottom: auto; white-space: nowrap; }
   }
+  @media (hover: hover) and (pointer: fine), (prefers-reduced-motion: reduce) { .portrait-hint { display: none; } }
 
-  /* ---------- SCROLL cue ---------- */
-  .cue-line {
-    display: block; width: 1px; height: 56px; background: #d2ff00; position: relative;
-    transform-origin: top; animation: cueDrop 1.9s cubic-bezier(.77,0,.18,1) infinite;
+  /* ---- scroll cue: vertical strip on the right edge + velocity bar ---- */
+  #scroll-cue {
+    position: absolute; right: calc(0.75rem + env(safe-area-inset-right)); top: 50%; transform: translateY(-50%);
+    z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 0.7rem;
+    pointer-events: none;
   }
-  @keyframes cueDrop {
-    0%, 100% { transform: scaleY(0); transform-origin: top;    opacity: 0; }
-    30%      { transform: scaleY(1); transform-origin: top;    opacity: 1; }
-    60%      { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
-    90%      { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+  .cue-label { writing-mode: vertical-rl; font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: .34em; text-transform: uppercase; color: rgba(244,244,240,.6); }
+  .cue-track { position: relative; width: 1px; height: 15vh; background: rgba(244,244,240,.16); overflow: hidden; }
+  .cue-bar { position: absolute; inset: 0; transform-origin: 50% 100%; transform: scaleY(0.18); background: #d2ff00; transition: transform .12s linear; }
+
+  /* ==================================================================
+     PRELOADER — obsidian curtain, fast resolve, can never trap
+  ================================================================== */
+  #preloader {
+    position: fixed; inset: 0; z-index: 200;
+    background: #09090b;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem;
+    pointer-events: none;
+    animation: preauto 0.5s ease 2.6s forwards;   /* CSS failsafe — the curtain always resolves */
+    clip-path: inset(0 0 0 0);
   }
+  @keyframes preauto { to { opacity: 0; visibility: hidden; } }
+  .preloader-word {
+    font-family: 'Syne', ui-sans-serif, system-ui, sans-serif; font-weight: 800;
+    font-size: clamp(1.5rem, 4vw, 2.4rem); letter-spacing: .14em; text-transform: uppercase;
+    color: #f4f4f0; opacity: 0;
+  }
+  .preloader-tags { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .32em; text-transform: uppercase; color: rgba(244,244,240,.4); }
+  .preloader-bar { position: relative; width: min(240px, 58vw); height: 1px; background: rgba(244,244,240,.14); }
+  .preloader-bar span { position: absolute; inset: 0; background: #d2ff00; transform-origin: 0 0; transform: scaleX(0); }
 
-  /* ---------- kinetic band marquee ---------- */
-  #kinetic-track { will-change: transform; }
+  /* ---------- kinetic band (pinned marquee + velocity skew) ---------- */
+  #kinetic-skewer { position: absolute; inset: 0; will-change: transform; }
+  #kinetic-track, #marquee-ghost { will-change: transform; }
 
-  /* ---------- share/link hover ---------- */
-  .ch-row { -webkit-tap-highlight-color: transparent; }
-  .ch-row .arrow { transition: transform .42s cubic-bezier(.34,1.56,.64,1), color .25s; }
-  .ch-row:hover .arrow, .ch-row:focus-visible .arrow { transform: translate(10px,-10px) scale(1.12); color: #09090b; }
-  .ch-row:hover, .ch-row:focus-visible { background: #d2ff00; color: #09090b; }
-  .ch-row:hover .ch-note, .ch-row:focus-visible .ch-note { color: rgba(9,9,11,.55); }
-  .ch-row:hover .ch-index, .ch-row:focus-visible .ch-index { color: rgba(9,9,11,.5); }
-  .ch-row:focus-visible { outline: 2px solid #d2ff00; outline-offset: -2px; }
+  /* ---------- positioning callout band (staggered line masks) ---------- */
+  .pos-row { border-bottom: 1px solid rgba(244,244,240,.14); }
+  .pos-line-wrap { display: block; overflow: hidden; }
+  .pos-line { will-change: transform; }
+  .pos-line .pos-idx { font-variant-numeric: tabular-nums; }
 
-  /* ---------- floating preview label ---------- */
+  /* ---------- directory row inversion on hover / focus ---------- */
+  .ch-row { transition: background-color .3s ease, color .3s ease; }
+  .ch-row:hover, .ch-row:focus-within { background: #d2ff00; color: #09090b; }
+  .ch-row:hover .ch-index, .ch-row:focus-within .ch-index { color: rgba(9,9,11,.45); }
+  .ch-row:hover .ch-note, .ch-row:focus-within .ch-note { color: rgba(9,9,11,.62); }
+  .ch-row:hover .arrow, .ch-row:focus-within .arrow { color: #09090b; transform: translate(7px, -7px); }
+  .ch-row:hover .ch-word, .ch-row:focus-within .ch-word { color: #09090b; }
+
+  /* ---------- directory row copy chip (COLLAB) ---------- */
+  .copy-chip {
+    font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .22em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 0.55rem; padding: 0 1.4rem; border: none; border-left: 1px solid rgba(244,244,240,.12);
+    background: transparent; color: rgba(244,244,240,.55); cursor: pointer; white-space: nowrap;
+    transition: color .3s, background-color .3s, border-color .3s;
+  }
+  .copy-chip:hover, .copy-chip:focus-visible { color: #d2ff00; background: rgba(210,255,0,.06); outline: none; }
+  .copy-chip:focus-visible { box-shadow: inset 0 0 0 2px #d2ff00; }
+  .copy-chip[data-state="copied"] { color: #d2ff00; }
+  .ch-row:hover .copy-chip, .ch-row:focus-within .copy-chip { color: rgba(9,9,11,.65); border-left-color: rgba(9,9,11,.28); }
+  .ch-row:hover .copy-chip[data-state="copied"], .ch-row:focus-within .copy-chip[data-state="copied"] { color: #09090b; background: #d2ff00; }
+
+  /* ---------- floating status cue (GPU-composited) ---------- */
   #tip {
-    position: fixed; z-index: 60; pointer-events: none;
+    position: fixed; top: 0; left: 0; z-index: 60; pointer-events: none;
     font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
-    background: #f4f4f0; color: #09090b; padding: 7px 12px 7px 12px;
-    opacity: 0; transform: translate(14px, -50%) translateY(8px);
-    transition: opacity .28s ease, transform .28s cubic-bezier(.2,.9,.2,1);
+    background: #f4f4f0; color: #09090b; padding: 7px 12px;
+    opacity: 0; will-change: transform, opacity;
+    transition: opacity .28s ease;
     white-space: nowrap;
+    transform: translate3d(0,0,0);
   }
-  #tip.is-visible { opacity: 1; transform: translate(14px, -50%) translateY(0); }
+  #tip.is-visible { opacity: 1; }
 
   /* ---------- footer wordmark ---------- */
   .wordmark { line-height: .78; letter-spacing: -0.045em; }
 
-  /* ---------- reduced motion ---------- */
-  @media (prefers-reduced-motion: reduce) {
-    .cue-line, #cursor, #tip { animation: none !important; }
-    #tip { display: none !important; }
-    .stroke-offwhite, .stroke-lime { -webkit-text-stroke-width: 1px; }
-  }
+  /* ---------- safe areas (iOS notch / home-bar) ---------- */
+  .safe-top { padding-top: max(1.25rem, env(safe-area-inset-top)); }
+  .safe-bottom { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
 
   /* ==================================================================
-     MOBILE HERO REDESIGN — stacked layout, image on top, text below
-     Rules are ID-scoped (#hero) so they reliably win over the Tailwind
-     utility classes; #portrait-wrap inline size is overridden with
-     !important.
+     MOBILE HERO (≤767px) — grounded portrait, stacked HUD
   ================================================================== */
   @media (max-width: 767px) {
-    #hero {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 3.4vh;
-      height: auto;
-      min-height: 100dvh;
-      padding: 2.9rem 0 5.6rem;
-      overflow: hidden;
-    }
-    /* drop the giant background outline type — too much noise on small screens */
-    #hero .hero-bg-layer { display: none; }
-    /* the big lime MACVOLZ sits BELOW the image, edge-to-edge like the rest */
-    #hero .hero-front-layer {
-      position: static;
-      transform: none;
-      inset: auto;
-      z-index: 20;
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      pointer-events: none;
-    }
-    #hero .hero-type-fg { font-size: 15.5vw; line-height: .84; }
-
-    /* portrait: full image, never cropped — 16:9 frame on a phone */
-    #portrait-wrap {
-      height: auto !important;
-      width: min(96vw, 540px);
-      aspect-ratio: 16 / 9 !important;
-      max-height: none !important;
-      flex-shrink: 0;
-      align-self: center;
-    }
-    /* reveal is a tap on the phone — no liquid cursor on touch devices at all */
-    /* (kept identical on desktop; mobile is tap-to-toggle by default anyway) */
-    .hero-tag { font-size: 8px !important; letter-spacing: .18em !important; }
-    /* corner coordinate tags: hidden to reduce clutter on small screens */
-    #hero .hero-corner-bottom { display: none; }
-    /* dim the grain a little on phones */
+    #hero { height: 100dvh; }
+    .hero-bg-layer { display: none; }
     .hero-texture { opacity: 0.10; }
     .hero-vignette {
-      background: radial-gradient(90% 80% at 50% 44%, transparent 50%, rgba(9,9,11,.82) 100%),
+      background: radial-gradient(90% 80% at 50% 42%, transparent 50%, rgba(9,9,11,.82) 100%),
                   linear-gradient(to bottom, rgba(9,9,11,.5), transparent 26%, transparent 74%, rgba(9,9,11,.62));
     }
+    #portrait-wrap {
+      width: 100vw;
+      height: auto;
+      aspect-ratio: 16 / 9;
+    }
+    #scroll-cue { display: none; }
+    .hero-front-layer { top: 24%; }
+  }
+  @media (max-width: 767px) {
+    .hero-tag { font-size: 8px !important; letter-spacing: .18em !important; }
+    /* hide the bottom-corner coordinate tags on small screens */
+    .hero-tag.bottom-left, .hero-tag.bottom-right { display: none; }
   }
 </style>
 </head>
@@ -224,10 +277,18 @@
 <body>
 
 <!-- =================================================================
-     CUSTOM CURSOR DOT (fine pointers only)
+     PRELOADER CURTAIN — resolves in ~1.6s, auto-hides, never traps
+================================================================= -->
+<div id="preloader" role="status" aria-live="polite" aria-label="Loading MACVOLZ">
+  <span class="preloader-word">MACVOLZ</span>
+  <span class="preloader-bar"><span></span></span>
+  <span class="preloader-tags">LOADING — IND</span>
+</div>
+
+<!-- =================================================================
+     CUSTOM CURSOR + FLOATING STATUS CUE (fine pointers only)
 ================================================================= -->
 <div id="cursor" aria-hidden="true"></div>
-<!-- floating preview label (directory rows) -->
 <div id="tip" aria-hidden="true"></div>
 
 <!-- =================================================================
@@ -245,9 +306,9 @@
 <main>
 
   <!-- =================================================================
-       01 / HERO — layered portrait centerpiece + oversized type
+       01 / HERO — 100dvh, grounded full-color portrait + RGB layers
   ================================================================= -->
-  <header id="hero" class="relative h-[100dvh] w-full overflow-hidden flex items-center justify-center bg-obsidian">
+  <header id="hero" class="relative w-full h-[100dvh] overflow-hidden bg-obsidian">
 
     <h1 class="sr-only">MACVOLZ</h1>
 
@@ -258,43 +319,40 @@
     <span class="absolute top-0 bottom-0 right-0 w-px bg-hair" aria-hidden="true"></span>
 
     <!-- BACK LAYER — gigantic outline MACVOLZ, behind the subject -->
-    <div class="hero-bg-layer absolute inset-x-0 top-1/2 -translate-y-1/2 z-0 flex justify-center pointer-events-none">
-      <h1 class="hero-type-bg stroke-offwhite font-display font-extrabold uppercase text-center whitespace-nowrap select-none w-max"
+    <div class="hero-bg-layer absolute inset-x-0 top-[40%] -translate-y-1/2 z-0 flex justify-center pointer-events-none">
+      <h1 class="hero-type-bg text-stroke-offwhite font-display font-extrabold uppercase text-center whitespace-nowrap select-none w-max"
           style="font-size: 19vw; line-height: .8; letter-spacing: -.045em;" aria-hidden="true">
         MACVOLZ
       </h1>
     </div>
 
-    <!-- ==============================================================
-         BACKGROUND TEXTURE — subtle film-grain photo layer behind all type
-         ============================================================== -->
+    <!-- BACKGROUND TEXTURE — faint film-grain photo layer -->
     <img class="hero-texture" src="./texture.jpg" alt="" aria-hidden="true" loading="eager">
     <div class="hero-vignette" aria-hidden="true"></div>
 
     <!-- ==============================================================
-         CENTERPIECE PORTRAIT — anchored to the dark-studio silhouette
-         Drop in a different portrait (or a looping Blender .mp4/.webm)
-         by simply swapping the src below and updating the markup hint.
+         GROUNDED PORTRAIT — full-color cutout, flush to the bottom edge
+         (bottom: 0). No grayscale/tint over the image.
+         Both layers are the same image — locked to identical framing,
+         coordinates, scale and aspect ratio. The base is masked by an
+         organic liquid blob; the vivid treatment shows beneath it.
+
+         SWAP MARKERS — edit the two <img src="..."> here to replace art:
+           BASE (top):  ./portrait-driver.png  — full-color cutout (default state)
+           REVEAL (bottom): ./portrait-driver.png  — identical image, vivid treatment
+         Keep filenames identical unless the two files are genuinely different.
          ============================================================== -->
-    <div id="portrait-wrap"
-         class="relative z-10 flex items-center justify-center parallax-subject"
-         style="height: min(68vh, calc(92vw * 9 / 16)); aspect-ratio: 16 / 9;">
-      <!--
-        LIQUID REVEAL — two transparent cutout PNGs stacked in the same frame.
-        DRIVER LOOK (bottom): ./portrait-driver.png — color portrait, revealed by the liquid mask
-        BASE (top):           ./portrait-bw.png   — black & white portrait (default state)
-        Both images share identical framing — same 16:9 aspect, object-fit: contain.
-        NOTHING IS CROPPED: the image is always shown in full, both layers exactly aligned.
-        Swap paths by editing the two <img src="..."> below. No other changes needed.
-      -->
+    <div id="portrait-wrap" class="relative parallax-subject">
       <div class="portrait-stack" id="portrait-stack">
-        <img class="portrait-layer" src="./portrait-driver.png" alt="" aria-hidden="true" loading="eager" decoding="async" draggable="false" width="1536" height="864">
-        <img class="portrait-layer portrait-base" src="./portrait-bw.png" alt="MACVOLZ — Indian Gaming Creator" loading="eager" decoding="async" draggable="false" width="1536" height="864"
+        <img id="portrait-reveal-img" class="portrait-layer portrait-reveal" src="./portrait-driver.png" alt="" aria-hidden="true" loading="eager" decoding="async" draggable="false" width="1536" height="864">
+        <div class="portrait-glow" aria-hidden="true"></div>
+        <img id="portrait-base-img" class="portrait-layer portrait-base" src="./portrait-driver.png" alt="MACVOLZ — Indian Gaming Creator" loading="eager" decoding="async" draggable="false" width="1536" height="864"
              onerror="this.closest('#portrait-wrap').classList.add('portrait-broken');">
       </div>
-      <div class="portrait-hint" aria-hidden="true">TAP TO REVEAL DRIVER LOOK</div>
+      <!-- touch hint — hidden on fine pointers via media query -->
+      <div class="portrait-hint" aria-hidden="true">HOLD + DRAG TO REVEAL</div>
       <!-- fallback silhouette shown only if the portrait cannot load -->
-      <div class="portrait-fallback" style="display:none;" aria-hidden="true">
+      <div class="portrait-fallback">
         <svg viewBox="0 0 320 440" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
              preserveAspectRatio="xMidYMax meet"
              style="width:100%;height:100%;display:block;">
@@ -314,47 +372,40 @@
             </filter>
           </defs>
           <circle cx="160" cy="170" r="150" fill="url(#backlight)"/>
-          <!-- shoulders -->
           <path d="M14 440 C14 356 72 306 160 306 C248 306 306 356 306 440 Z" fill="url(#bodyGrad)"/>
-          <!-- neck -->
           <path d="M136 176 h48 v38 c0 24 -48 24 -48 0 Z" fill="url(#bodyGrad)"/>
-          <!-- head -->
           <ellipse cx="160" cy="116" rx="58" ry="72" fill="url(#bodyGrad)"/>
-          <!-- left rim light -->
           <path d="M102 158 A58 72 0 0 1 152 44" stroke="#d2ff00" stroke-width="3.5" stroke-linecap="round" opacity="0.65" fill="none" filter="url(#soft)"/>
           <path d="M14 440 C16 360 74 312 128 308" stroke="#d2ff00" stroke-width="3.5" stroke-linecap="round" opacity="0.5" fill="none" filter="url(#soft)"/>
-          <!-- right cool rim -->
           <path d="M218 158 A58 72 0 0 0 168 44" stroke="#f4f4f0" stroke-width="2" stroke-linecap="round" opacity="0.35" fill="none" filter="url(#soft)"/>
-          <!-- chest trace accent -->
           <path d="M104 356 H216" stroke="#d2ff00" stroke-width="2" stroke-linecap="round" opacity="0.55" filter="url(#soft)"/>
         </svg>
       </div>
     </div>
 
     <!-- FRONT LAYER — gigantic lime outline MACVOLZ, crossing the subject -->
-    <div class="hero-front-layer absolute inset-x-0 top-1/2 -translate-y-1/2 z-20 flex justify-center pointer-events-none">
-      <h1 class="hero-type-fg stroke-lime font-display font-extrabold uppercase text-center whitespace-nowrap select-none w-max pointer-events-none"
+    <div class="hero-front-layer absolute inset-x-0 top-[38%] -translate-y-1/2 z-20 flex justify-center pointer-events-none">
+      <h1 class="hero-type-fg text-stroke-lime font-display font-extrabold uppercase text-center whitespace-nowrap select-none w-max pointer-events-none"
           style="font-size: 19vw; line-height: .8; letter-spacing: -.045em;" aria-hidden="true">
         MACVOLZ
       </h1>
     </div>
 
-    <!-- tiny telemetry corner tags -->
-    <span class="hero-tag absolute top-5 left-6 z-30 font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/70">MACVOLZ</span>
-    <span class="hero-tag absolute top-5 right-6 z-30 font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/70">YOUTUBE • INSTAGRAM</span>
-    <span class="hero-tag hero-corner-bottom absolute bottom-6 left-6 z-30 font-mono text-[10px] tracking-[.18em] text-offwhite/40">26.14°N&nbsp;91.74°E</span>
-    <span class="hero-tag hero-corner-bottom absolute bottom-6 right-6 z-30 font-mono text-[10px] tracking-[.18em] text-offwhite/40">IND</span>
+    <!-- corner HUD telemetry — kept out of the subject silhouette -->
+    <span class="hero-tag hero-tl absolute top-5 left-6 z-30 font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/70">LIVE&nbsp;//&nbsp;IND</span>
+    <span class="hero-tag hero-tr absolute top-5 right-6 z-30 font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/70 tabular">16:9&nbsp;·&nbsp;1536×864</span>
+    <span class="hero-tag hero-bl absolute bottom-6 left-6 z-30 font-mono text-[10px] tracking-[.18em] text-offwhite/40 tabular">26.14°N&nbsp;91.74°E</span>
+    <span class="hero-tag hero-br absolute bottom-6 right-6 z-30 font-mono text-[10px] tracking-[.18em] text-offwhite/40">IND</span>
 
-    <!-- bottom-center SCROLL cue -->
-    <a href="#kinetic" id="scroll-cue" data-cursor-big
-       class="hero-tag absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-3 font-mono text-[10px] tracking-[.4em] uppercase text-offwhite/85">
-      <span>SCROLL</span>
-      <span class="cue-line"></span>
-    </a>
+    <!-- right-edge scroll cue + velocity bar -->
+    <div id="scroll-cue" aria-hidden="true">
+      <span class="cue-label">SCROLL</span>
+      <span class="cue-track"><span id="cue-bar" class="cue-bar"></span></span>
+    </div>
   </header>
 
   <!-- =================================================================
-       02 / KINETIC STATEMENT — pinned accent band, scrubbed line
+       02 / KINETIC — pinned accent band, scrubbed line
   ================================================================= -->
   <section id="kinetic" class="relative w-full h-[100dvh] bg-accent text-obsidian overflow-hidden">
 
@@ -362,29 +413,55 @@
     <span class="absolute top-5 left-6 z-20 font-mono text-[10px] tracking-[.28em] uppercase text-obsidian/60">MACVOLZ/FEED</span>
     <span class="absolute top-5 right-6 z-20 font-mono text-[10px] tracking-[.28em] uppercase text-obsidian/60">IND</span>
 
-    <!-- ghost silhouette (lagging stroke layer) -->
-    <div id="marquee-ghost" aria-hidden="true"
-         class="stroke-obsidian absolute left-0 top-1/2 -translate-y-1/2 font-display font-extrabold uppercase whitespace-nowrap select-none will-change-transform"
-         style="font-size: clamp(3.4rem, 10.5vw, 11rem); line-height: .86; letter-spacing: -.03em; opacity: 0;">
-      LIVE STREAMS • GAMING • CLIPS • COMMUNITY •&nbsp;LIVE STREAMS • GAMING • CLIPS • COMMUNITY •&nbsp;LIVE STREAMS • GAMING • CLIPS • COMMUNITY&nbsp;&nbsp;
-    </div>
-
-    <!-- main track -->
-    <div id="kinetic-track" aria-hidden="true"
-         class="absolute left-0 top-1/2 -translate-y-1/2 font-display font-extrabold uppercase whitespace-nowrap select-none will-change-transform"
-         style="font-size: clamp(3.4rem, 10.5vw, 11rem); line-height: .86; letter-spacing: -.03em;">
-      LIVE STREAMS&nbsp;•&nbsp;GAMING&nbsp;•&nbsp;CLIPS&nbsp;•&nbsp;COMMUNITY&nbsp;•&nbsp;LIVE STREAMS&nbsp;•&nbsp;GAMING&nbsp;•&nbsp;CLIPS&nbsp;•&nbsp;COMMUNITY&nbsp;•&nbsp;LIVE STREAMS&nbsp;•&nbsp;GAMING&nbsp;•&nbsp;CLIPS&nbsp;•&nbsp;COMMUNITY&nbsp;
+    <!-- velocity-skewed skewer wraps both motion layers -->
+    <div id="kinetic-skewer" aria-hidden="true">
+      <!-- ghost silhouette (lagging stroke layer) -->
+      <div id="marquee-ghost" class="text-stroke-obsidian absolute left-0 top-1/2 -translate-y-1/2 font-display font-extrabold uppercase whitespace-nowrap select-none"
+           style="font-size: clamp(3.4rem, 10.5vw, 11rem); line-height: .86; letter-spacing: -.03em; opacity: 0;">
+        LIVE STREAMS • GAMING • CLIPS • COMMUNITY •&nbsp;LIVE STREAMS • GAMING • CLIPS • COMMUNITY •&nbsp;LIVE STREAMS • GAMING • CLIPS • COMMUNITY&nbsp;&nbsp;
+      </div>
+      <!-- main track -->
+      <div id="kinetic-track" class="absolute left-0 top-1/2 -translate-y-1/2 font-display font-extrabold uppercase whitespace-nowrap select-none"
+           style="font-size: clamp(3.4rem, 10.5vw, 11rem); line-height: .86; letter-spacing: -.03em;">
+        LIVE STREAMS&nbsp;•&nbsp;GAMING&nbsp;•&nbsp;CLIPS&nbsp;•&nbsp;COMMUNITY&nbsp;•&nbsp;LIVE STREAMS&nbsp;•&nbsp;GAMING&nbsp;•&nbsp;CLIPS&nbsp;•&nbsp;COMMUNITY&nbsp;•&nbsp;LIVE STREAMS&nbsp;•&nbsp;GAMING&nbsp;•&nbsp;CLIPS&nbsp;•&nbsp;COMMUNITY&nbsp;
+      </div>
     </div>
   </section>
 
   <!-- =================================================================
-       03 / DIRECTORY — full-bleed link rows, hairlines only
+       03 / POSITIONING — staggered-line typographic callout
+  ================================================================= -->
+  <section id="positioning" class="relative w-full bg-obsidian text-offwhite border-t border-hair overflow-hidden">
+    <h2 class="sr-only">Positioning</h2>
+    <div class="flex items-center justify-between px-6 lg:px-14 pt-16 lg:pt-24 pb-8">
+      <span class="font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/50">MACVOLZ&nbsp;/&nbsp;POSITIONING</span>
+      <span class="font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/50 tabular">IND&nbsp;/&nbsp;2026</span>
+    </div>
+
+    <ul class="px-6 lg:px-14 pb-20 lg:pb-28">
+      <li class="pos-row"><span class="pos-line-wrap"><span class="pos-line flex items-baseline gap-4 lg:gap-8 border-b border-hair py-5 lg:py-8">
+        <span class="pos-idx font-mono text-xs lg:text-sm tracking-[.3em] text-accent tabular shrink-0">01</span>
+        <span class="font-display font-extrabold uppercase leading-[.9] tracking-[-.02em] text-[clamp(2rem,8vw,6.5rem)]">INDIAN GAMING</span>
+      </span></span></li>
+      <li class="pos-row"><span class="pos-line-wrap"><span class="pos-line flex items-baseline gap-4 lg:gap-8 border-b border-hair py-5 lg:py-8">
+        <span class="pos-idx font-mono text-xs lg:text-sm tracking-[.3em] text-accent tabular shrink-0">02</span>
+        <span class="font-display font-extrabold uppercase leading-[.9] tracking-[-.02em] text-[clamp(2rem,8vw,6.5rem)]">CONTENT CREATOR</span>
+      </span></span></li>
+      <li class="pos-row"><span class="pos-line-wrap"><span class="pos-line flex items-baseline gap-4 lg:gap-8 py-5 lg:py-8">
+        <span class="pos-idx font-mono text-xs lg:text-sm tracking-[.3em] text-accent tabular shrink-0">03</span>
+        <span class="font-display font-extrabold uppercase leading-[.9] tracking-[-.02em] text-[clamp(2rem,8vw,6.5rem)]">&amp; LIVE STREAMER</span>
+      </span></span></li>
+    </ul>
+  </section>
+
+  <!-- =================================================================
+       04 / DIRECTORY — full-bleed link rows, hairlines only
   ================================================================= -->
   <section id="directory" class="relative w-full bg-obsidian text-offwhite">
     <h2 class="sr-only">Directory</h2>
     <div class="flex items-end justify-between px-6 lg:px-14 pt-16 lg:pt-24 pb-6">
       <span class="font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/50">MACVOLZ / DIRECTORY</span>
-      <span class="font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/50">03 / 2026</span>
+      <span class="font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/50 tabular">04 / 2026</span>
     </div>
 
     <div class="w-full max-w-full">
@@ -408,16 +485,23 @@
           <svg class="w-9 h-9 lg:w-14 lg:h-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
         </span>
       </a>
-      <!-- ROW 03 -->
-      <a href="mailto:macvolzofficial@gmail.com"
-         class="ch-row group flex items-center justify-between gap-6 px-6 lg:px-14 py-8 lg:py-14 border-b border-hair transition-colors duration-300" data-tip="SEND US A NOTE">
-        <span class="ch-index font-mono text-xs lg:text-sm tracking-[.28em] text-offwhite/40 transition-colors duration-300 shrink-0">03</span>
-        <span class="flex-1 min-w-0 font-display font-extrabold uppercase tracking-[-.02em] leading-[.9] text-[clamp(2.25rem,8.5vw,7.5rem)]">COLLAB</span>
-        <span class="ch-note hidden md:block font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/50 transition-colors duration-300 shrink-0">MACVOLZOFFICIAL@GMAIL.COM</span>
-        <span class="arrow shrink-0 transition-transform duration-300 text-offwhite">
-          <svg class="w-9 h-9 lg:w-14 lg:h-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
-        </span>
-      </a>
+      <!-- ROW 03 — COLLAB + one-click copy -->
+      <div class="ch-row group flex items-stretch border-b border-hair transition-colors duration-300 ch-row-collab" data-tip="SEND US A NOTE">
+        <a id="collab-link" href="mailto:macvolzofficial@gmail.com"
+           class="flex flex-1 items-center justify-between gap-6 px-6 lg:px-14 py-8 lg:py-14">
+          <span class="ch-index font-mono text-xs lg:text-sm tracking-[.28em] text-offwhite/40 transition-colors duration-300 shrink-0">03</span>
+          <span class="flex-1 min-w-0 font-display font-extrabold uppercase tracking-[-.02em] leading-[.9] text-[clamp(2.25rem,8.5vw,7.5rem)]">COLLAB</span>
+          <span id="collab-note" class="ch-note hidden lg:block font-mono text-[10px] tracking-[.28em] uppercase text-offwhite/50 transition-colors duration-300 shrink-0">MACVOLZOFFICIAL@GMAIL.COM</span>
+          <span class="arrow shrink-0 transition-transform duration-300 text-offwhite">
+            <svg class="w-9 h-9 lg:w-14 lg:h-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+          </span>
+        </a>
+        <button id="copy-email" type="button" class="copy-chip" data-copy-text="macvolzofficial@gmail.com" aria-describedby="copy-status">
+          <span class="copy-chip-label">COPY</span>
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+        <p id="copy-status" role="status" aria-live="polite" class="sr-only"></p>
+      </div>
     </div>
 
     <p class="px-6 lg:px-14 pt-6 pb-20 font-mono text-[9px] tracking-[.18em] uppercase text-offwhite/40">
@@ -426,7 +510,7 @@
   </section>
 
   <!-- =================================================================
-       04 / FOOTER — signature wordmark anchored to bottom edge
+       05 / FOOTER — signature wordmark anchored to bottom edge
   ================================================================= -->
   <footer id="footer" class="relative w-full bg-obsidian overflow-hidden border-t border-hair">
 
@@ -434,15 +518,15 @@
     <div class="relative z-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 lg:px-14 pt-5 pb-4 border-b border-hair">
       <span class="font-mono text-[9px] tracking-[.24em] uppercase text-accent">OPEN FOR WORK — EDITING &amp; FREELANCE</span>
       <a href="mailto:macvolzofficial@gmail.com" data-cursor-big
-         class="font-mono text-[10px] tracking-[.24em] uppercase text-offwhite/70 transition-colors duration-300 hover:text-accent">MACVOLZOFFICIAL@GMAIL.COM&nbsp;↗</a>
+         class="font-mono text-[10px] tracking-[.24em] uppercase text-offwhite/70 transition-colors duration-300 hover:text-accent tabular">MACVOLZOFFICIAL@GMAIL.COM&nbsp;↗</a>
     </div>
 
-    <div class="relative z-10 flex items-start justify-between gap-4 px-6 lg:px-14 pt-5 pb-4">
+    <div class="relative z-10 flex items-start justify-between gap-4 px-6 lg:px-14 pt-5 pb-4 safe-bottom">
       <span class="font-mono text-[10px] tracking-[.24em] uppercase text-offwhite/60">© 2026 MACVOLZ</span>
       <nav aria-label="Social" class="flex items-center gap-6 font-mono text-[10px] tracking-[.24em] uppercase">
-        <a href="https://youtube.com/@macvolz?si=0_m1He6rrg7UlpZq" target="_blank" rel="noopener noreferrer"
+        <a id="footer-youtube" href="https://youtube.com/@macvolz?si=0_m1He6rrg7UlpZq" target="_blank" rel="noopener noreferrer"
            class="text-offwhite/70 transition-colors duration-300 hover:text-accent">YOUTUBE&nbsp;↗</a>
-        <a href="https://www.instagram.com/macvolzlive?dmpr=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer"
+        <a id="footer-instagram" href="https://www.instagram.com/macvolzlive?dmpr=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer"
            class="text-offwhite/70 transition-colors duration-300 hover:text-accent">INSTAGRAM&nbsp;↗</a>
       </nav>
     </div>
@@ -458,28 +542,62 @@
 </main>
 
 <!-- =================================================================
-     SCRIPTS — Lenis smooth scroll + GSAP + ScrollTrigger + cursor
+     SCRIPTS — Lenis smooth scroll + GSAP + ScrollTrigger + cursor + liquid
 ================================================================= -->
 <script>
 (function () {
   'use strict';
 
+  /* ================= CONFIG — hardcoded brand data ================= */
+  var BRAND = 'MACVOLZ';
+  var POSITIONING = 'INDIAN GAMING CONTENT CREATOR & YOUTUBE LIVE STREAMER';
+  var LINK_YOUTUBE = 'https://youtube.com/@macvolz?si=0_m1He6rrg7UlpZq';
+  var LINK_INSTAGRAM = 'https://www.instagram.com/macvolzlive?dmpr=ZDNlZDc0MzIxNw==';
+  var EMAIL = 'macvolzofficial@gmail.com';
+  var PNG_BASE = './portrait-driver.png';   /* SWAP: base / full-color cutout */
+  var PNG_REVEAL = './portrait-driver.png'; /* SWAP: same image, vivid "driver" treatment */
+
+  /* SWAP MARKERS — keep the swap there: edit PNG_BASE / PNG_REVEAL above
+     and the two layers above follow. Defaults intentionally match the
+     hardcoded <img src> so no-JS rendering still shows the art. */
+  try {
+    var baseEl = document.getElementById('portrait-base-img');
+    var revealEl = document.getElementById('portrait-reveal-img');
+    if (baseEl && PNG_BASE) baseEl.src = PNG_BASE;
+    if (revealEl && PNG_REVEAL) revealEl.src = PNG_REVEAL;
+  } catch (e) {}
+
+  /* state constants — keep the whole page in sync with the config above */
+  try {
+    var fy = document.getElementById('footer-youtube');
+    var fi = document.getElementById('footer-instagram');
+    var fu = document.getElementById('footer-email');
+    var cl = document.getElementById('collab-link');
+    var cn = document.getElementById('collab-note');
+    if (fy && LINK_YOUTUBE) fy.href = LINK_YOUTUBE;
+    if (fi && LINK_INSTAGRAM) fi.href = LINK_INSTAGRAM;
+    if (fu && EMAIL) { fu.href = 'mailto:' + EMAIL; fu.textContent = EMAIL.toUpperCase() + ' ↗'; }
+    if (cl && EMAIL) cl.href = 'mailto:' + EMAIL;
+    var copyTextEl = document.getElementById('copy-email');
+    if (copyTextEl && EMAIL) copyTextEl.setAttribute('data-copy-text', EMAIL);
+  } catch (e) {}
+  var TABLE_VIEWPORTS = { motion: true };   /* kept for future break-points */
+
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  /* ---------- smooth scroll (Lenis) — wheel-only, native touch stays intact ---------- */
+  /* smooth scroll (Lenis) — wheel-only, native touch stays intact */
   var lenis = null;
   if (!reduced && window.Lenis && window.gsap && window.ScrollTrigger) {
     try {
       lenis = new Lenis({ lerp: 0.085, smoothWheel: true, smoothTouch: false });
-
       lenis.on('scroll', ScrollTrigger.update);
       gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
       gsap.ticker.lagSmoothing(0);
     } catch (e) { lenis = null; }
   }
 
-  /* ---------- native anchors -> smooth scroll ---------- */
+  /* native anchors -> smooth scroll */
   document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       var target = document.querySelector(a.getAttribute('href'));
@@ -490,7 +608,7 @@
     });
   });
 
-  /* ---------- fit giant words edge-to-edge (no build step math) ---------- */
+  /* fit giant words edge-to-edge so nothing depends on viewport-only sizing */
   function fitText() {
     ['.hero-type-bg', '.hero-type-fg', '.wordmark'].forEach(function (sel) {
       var el = document.querySelector(sel);
@@ -503,7 +621,7 @@
       el.style.fontSize = Math.max(18, curFs * (target / cur)) + 'px';
     });
     /* directory names: fit inside their column */
-    document.querySelectorAll('.ch-row .flex-1').forEach(function (el) {
+    document.querySelectorAll('.ch-row .flex-1, .pos-row .font-display').forEach(function (el) {
       var target = el.clientWidth;
       if (!target) return;
       var cur = el.scrollWidth;
@@ -517,35 +635,76 @@
   window.addEventListener('load', fitText);
   if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fitText); }
 
-  /* ---------- Scroll-driven animation ---------- */
+  /* ================= PRELOADER + entrance ================= */
+  var preloader = document.getElementById('preloader');
+  var hasGsap = !!(window.gsap && window.ScrollTrigger);
+
+  function finishPreloader() {
+    if (!preloader || preloader.dataset.done) return;
+    preloader.dataset.done = '1';
+    preloader.style.display = 'none';
+  }
+
+  var introTl = null;
+  if (hasGsap && !reduced && preloader) {
+    try {
+      var heroTlEntrance = gsap.timeline({
+        defaults: { ease: 'power3.out' },
+        onComplete: finishPreloader
+      });
+      heroTlEntrance
+        .set('.preloader-word', { opacity: 0 }, 0)
+        .to('.preloader-word', { opacity: 1, duration: 0.45, ease: 'power2.out' }, 0.05)
+        .to('.preloader-bar span', { scaleX: 1, duration: 0.7, ease: 'power2.inOut' }, 0.05)
+        .to('#preloader', { clipPath: 'inset(0 0 100% 0)', duration: 0.75, ease: 'expo.inOut' }, '+=0.15')
+        .fromTo('.hero-bg-layer', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9 }, '-=0.5')
+        .fromTo('.hero-front-layer', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9 }, '-=0.7')
+        .fromTo('#portrait-wrap', { y: 90, opacity: 0 }, { y: 0, opacity: 1, duration: 1.05 }, '-=0.7')
+        .fromTo('.hero-tag', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.07 }, '-=0.6')
+        .fromTo('#scroll-cue', { opacity: 0 }, { opacity: 1, duration: 0.5 }, '-=0.3');
+      introTl = heroTlEntrance;
+    } catch (e) { /* never trap — let the CSS failsafe resolve the curtain */ }
+  }
+  /* hard fallback: the curtain always resolves, even if something above throws */
+  setTimeout(finishPreloader, 2600);
+
+  /* ================= HERO parallax (scrub) ================= */
   var hero = document.getElementById('hero');
   var kinetic = document.getElementById('kinetic');
   var track = document.getElementById('kinetic-track');
   var ghost = document.getElementById('marquee-ghost');
 
-  if (window.gsap && window.ScrollTrigger && !reduced) {
+  if (hasGsap && !reduced) {
     gsap.registerPlugin(ScrollTrigger);
 
-    /* HERO parallax: bg type drifts up, portrait grows, fg type drifts down, tags exit */
     var heroTl = gsap.timeline({
       scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 15%', scrub: 0.8 }
     });
     heroTl
-      .to('.hero-type-bg', { y: -90, opacity: 0.35, ease: 'none' }, 0)
-      .to('#portrait-wrap', { y: 42, scale: 1.055, ease: 'none' }, 0)
-      .to('.hero-type-fg', { y: 105, opacity: 0.9, ease: 'none' }, 0)
-      .to('.hero-tag', { opacity: 0, y: -24, ease: 'power1.out', duration: 0.4 }, 0);
+      .to('.hero-bg-layer', { y: -90, opacity: 0.35, ease: 'none' }, 0)
+      .to('#portrait-wrap', { y: 46, scale: 1.04, ease: 'none' }, 0)
+      .to('.hero-front-layer', { y: 80, opacity: 0.9, ease: 'none' }, 0)
+      .to('.hero-tag', { opacity: 0, y: -24, ease: 'power1.out', duration: 0.4 }, 0)
+      .to('#scroll-cue', { opacity: 0, duration: 0.4 }, 0);
 
-    /* KINETIC BAND: pinned + scrubbed horizontal sweep */
+    /* KINETIC BAND — pinned + scrubbed horizontal sweep */
     var amount = function () { return track.scrollWidth - window.innerWidth + 10; };
     var bandTl = gsap.timeline({
       scrollTrigger: { trigger: kinetic, start: 'top top', end: '+=170%', pin: true, scrub: 1 }
     });
     bandTl
-      .fromTo(track, { x: 0 }, { x: function () { return -(amount()) }, ease: 'none' }, 0)
-      .fromTo(ghost, { x: () => 90, opacity: 0 }, { x: function () { return -(amount() * 1.08) }, opacity: 0.45, ease: 'none' }, 0);
+      .fromTo(track, { x: 0 }, { x: function () { return -(amount()); }, ease: 'none' }, 0)
+      .fromTo(ghost, { x: () => 90, opacity: 0 }, { x: function () { return -(amount() * 1.08); }, opacity: 0.45, ease: 'none' }, 0);
 
-    /* DIRECTORY rows: rise in on entry */
+    /* positioning lines — staggered line-mask reveals on entry */
+    document.querySelectorAll('#positioning .pos-line').forEach(function (line, i) {
+      gsap.from(line, {
+        yPercent: 112, duration: 1.05, ease: 'power4.out',
+        scrollTrigger: { trigger: line.closest('.pos-row') || line, start: 'top 88%', once: true }
+      });
+    });
+
+    /* directory rows — rise in on entry */
     gsap.utils.toArray('.ch-row').forEach(function (row) {
       gsap.from(row, {
         y: 70, opacity: 0, duration: 1, ease: 'power3.out',
@@ -553,13 +712,13 @@
       });
     });
 
-    /* FOOTER wordmark: rises into place */
+    /* footer wordmark — rises into place */
     gsap.from('#footer .wordmark', {
       y: 110, opacity: 0, duration: 1.1, ease: 'power3.out',
       scrollTrigger: { trigger: '#footer', start: 'top 88%', once: true }
     });
 
-    /* CENTERPIECE slow breathing (img or fallback svg) */
+    /* slow breathing on the stack (both layers ride together) */
     var portraitEl = document.querySelector('#portrait-wrap .portrait-stack');
     if (portraitEl) {
       gsap.to(portraitEl, {
@@ -568,28 +727,19 @@
       });
     }
 
-    /* place/refresh after fonts + images settle */
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
     }
     window.addEventListener('load', function () { ScrollTrigger.refresh(); });
+    window.addEventListener('orientationchange', function () { setTimeout(function () { ScrollTrigger.refresh(); }, 250); });
   }
 
-  /* ---------- custom cursor ---------- */
+  /* ================= CUSTOM CURSOR ================= */
   var cursor = document.getElementById('cursor');
+  var curX = -40, curY = -40, mx = -40, my = -40;
   if (cursor && finePointer && !reduced) {
     document.documentElement.classList.add('has-cursor');
-    var mx = -40, my = -40, cx = -40, cy = -40;
     window.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
-
-    function cursorTick() {
-      cx += (mx - cx) * 0.25;
-      cy += (my - cy) * 0.25;
-      cursor.style.transform = 'translate(' + cx + 'px,' + cy + 'px) translate(-50%,-50%)';
-      requestAnimationFrame(cursorTick);
-    }
-    requestAnimationFrame(cursorTick);
-
     document.querySelectorAll('a, button, [data-cursor-big]').forEach(function (el) {
       el.addEventListener('pointerenter', function () { cursor.classList.add('is-grow'); });
       el.addEventListener('pointerleave', function () { cursor.classList.remove('is-grow'); });
@@ -598,26 +748,14 @@
     cursor.style.display = 'none';
   }
 
-  /* ---------- floating preview label (directory) ---------- */
+  /* ================= FLOATING STATUS CUE (GPU-composited) ================= */
   var tip = document.getElementById('tip');
   var directory = document.getElementById('directory');
+  var tipOn = false, tipTarget = { x: 0, y: 0 }, tipCur = { x: 0, y: 0 };
   if (tip && directory && finePointer && !reduced) {
-    var tipOn = false;
-    var tx = 0, ty = 0, tcurX = 0, tcurY = 0;
-
     directory.addEventListener('pointermove', function (e) {
-      tx = e.clientX; ty = e.clientY;
+      tipTarget.x = e.clientX; tipTarget.y = e.clientY;
     }, { passive: true });
-
-    function tipTick() {
-      tcurX += (tx - tcurX) * 0.18;
-      tcurY += (ty - tcurY) * 0.18;
-      tip.style.left = tcurX + 'px';
-      tip.style.top = tcurY + 'px';
-      requestAnimationFrame(tipTick);
-    }
-    requestAnimationFrame(tipTick);
-
     directory.querySelectorAll('.ch-row').forEach(function (row) {
       row.addEventListener('pointerenter', function () {
         tip.textContent = row.getAttribute('data-tip') || '';
@@ -633,80 +771,224 @@
     tip.style.display = 'none';
   }
 
-  /* ---------- liquid reveal (hero portrait) ---------- */
+  /* ================= LIQUID / FLUID REVEAL (rAF spring physics) ================= */
   var wrap = document.getElementById('portrait-wrap');
   var stack = document.getElementById('portrait-stack');
-  if (wrap && stack && !reduced) {
-    var liquidActive = false;
-    var target = { x: 0, y: 0 }, cur = { x: 0, y: 0 }, frame = { w: 0, h: 0 };
-    var baseR = 200, radius = 0, targetRadius = 0;
-    var lastPos = null, vel = 0, lastTime = 0;
+  var baseImg = document.querySelector('.portrait-base');
+  var hint = wrap ? wrap.querySelector('.portrait-hint') : null;
 
-    function measure() {
-      var r = wrap.getBoundingClientRect();
-      frame.w = r.width; frame.h = r.height;
-      baseR = Math.min(frame.w, frame.h) * 0.66;
-    }
+  var liquidActive = false;
+  var blob = { x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0 };
+  var blobT = { x: 0, y: 0, r: 0 };
+  var frame = { w: 0, h: 0 };
+  var baseR = 180;
+  var pointerDown = false;
+  var lastVel = 0, lastVelTime = 0;
+  var ambientT = 0;
+
+  function measure() {
+    if (!wrap) return;
+    var r = wrap.getBoundingClientRect();
+    frame.w = r.width; frame.h = r.height;
+    baseR = Math.min(frame.w, frame.h) * 0.62;
+  }
+
+  function setVars() {
+    if (!wrap) return;
+    wrap.style.setProperty('--mx', blob.x + 'px');
+    wrap.style.setProperty('--my', blob.y + 'px');
+    wrap.style.setProperty('--r', blob.r + 'px');
+  }
+
+  if (wrap && stack && baseImg && !reduced) {
     measure();
     window.addEventListener('resize', measure);
-
-    function setVars() {
-      wrap.style.setProperty('--mx', cur.x + 'px');
-      wrap.style.setProperty('--my', cur.y + 'px');
-      wrap.style.setProperty('--r', radius + 'px');
-    }
+    stack.classList.add('liquid');
 
     if (!finePointer) {
-      /* touch / coarse: tap-to-toggle driver look */
-      var hint = wrap.querySelector('.portrait-hint');
-      wrap.addEventListener('click', function () {
-        var revealed = wrap.classList.toggle('touch-revealed');
-        stack.classList.remove('liquid');
-        if (hint) hint.textContent = revealed ? 'TAP TO SWAP BACK' : 'TAP TO REVEAL DRIVER LOOK';
-      });
+      /* ===== TOUCH — gentle ambient idle drift + hold/drag override ===== */
+      var hintTextDefault = hint ? hint.textContent : '';
+      /* ambient idle target — a slow wandering path (no static mobile) */
+      function ambientTarget(t) {
+        var cx = frame.w * 0.5, cy = frame.h * 0.45;
+        return {
+          x: cx + Math.sin(t * 0.00062) * frame.w * 0.24,
+          y: cy + Math.cos(t * 0.00041) * frame.h * 0.24,
+          r: baseR * (0.78 + Math.sin(t * 0.00093) * 0.16)
+        };
+      }
+      wrap.addEventListener('pointerdown', function (e) {
+        pointerDown = true;
+        var r = wrap.getBoundingClientRect();
+        blobT.x = e.clientX - r.left; blobT.y = e.clientY - r.top;
+        blobT.r = baseR * 1.12;
+        if (hint) hint.textContent = 'REVEALING...';
+      }, { passive: true });
+      wrap.addEventListener('pointermove', function (e) {
+        if (!pointerDown) return;
+        var r = wrap.getBoundingClientRect();
+        blobT.x = e.clientX - r.left; blobT.y = e.clientY - r.top;
+      }, { passive: true });
+      function endTouch() {
+        pointerDown = false;
+        blobT.r = baseR * 0.9;           /* decay back to ambient rhythm */
+        if (hint) hint.textContent = hintTextDefault;
+      }
+      wrap.addEventListener('pointerup', endTouch);
+      wrap.addEventListener('pointercancel', endTouch);
+      wrap.addEventListener('pointerleave', function () { if (pointerDown) endTouch(); });
+
+      (function liquidTick() {
+        /* active override beats ambient drift */
+        if (!pointerDown) {
+          var t = ambientTarget(performance.now());
+          blobT.x = t.x; blobT.y = t.y; blobT.r = t.r;
+        }
+        stepBlob();
+        requestAnimationFrame(liquidTick);
+      })();
     } else {
-      /* fine pointer: organic cursor-driven liquid reveal */
-      stack.classList.add('liquid');
+      /* ===== FINE POINTER — cursor-driven organic reveal ===== */
       wrap.addEventListener('pointerenter', function (e) {
         liquidActive = true;
         var r = wrap.getBoundingClientRect();
-        target.x = e.clientX - r.left; target.y = e.clientY - r.top;
-        cur.x = target.x; cur.y = target.y;
-        targetRadius = baseR;
+        blobT.x = e.clientX - r.left; blobT.y = e.clientY - r.top;
+        blobT.r = baseR;
         setVars();
-      });
+      }, { passive: true });
       wrap.addEventListener('pointermove', function (e) {
         var r = wrap.getBoundingClientRect();
         var px = e.clientX - r.left, py = e.clientY - r.top;
         var now = performance.now();
-        if (lastPos) {
-          var dt = Math.max(8, now - lastTime);
-          var d = Math.hypot(px - lastPos.x, py - lastPos.y);
-          vel = vel * 0.72 + (d / dt) * 0.28;
-          targetRadius = baseR + Math.min(vel * 46, 96);
+        var dt = Math.max(8, now - lastVelTime);
+        var d = Math.hypot(px - blob.x, py - blob.y);
+        if (lastVelTime) {
+          lastVel = lastVel * 0.72 + (d / dt) * 0.28;
+          blobT.r = baseR + Math.min(lastVel * 46, 96);
         }
-        lastPos = { x: px, y: py }; lastTime = now;
-        target.x = px; target.y = py;
-      });
+        lastVelTime = now;
+        blobT.x = px; blobT.y = py;
+      }, { passive: true });
       wrap.addEventListener('pointerleave', function () {
         liquidActive = false;
-        vel = 0; lastPos = null;
-        targetRadius = 0;
+        lastVel = 0; lastVelTime = 0;
+        blobT.r = 0;
       });
       wrap.addEventListener('pointercancel', function () {
-        liquidActive = false; targetRadius = 0;
+        liquidActive = false; blobT.r = 0;
       });
 
       (function liquidTick() {
-        cur.x += (target.x - cur.x) * (liquidActive ? 0.22 : 0.12);
-        cur.y += (target.y - cur.y) * (liquidActive ? 0.22 : 0.12);
-        radius += (targetRadius - radius) * 0.14;
-        if (radius < 0.5 && targetRadius <= 0 && !liquidActive) { radius = 0; }
-        setVars();
+        stepBlob();
         requestAnimationFrame(liquidTick);
       })();
     }
   }
+
+  /* ================= SCROLL VELOCITY + cue bar ================= */
+  var cueBar = document.getElementById('cue-bar');
+  var skewer = document.getElementById('kinetic-skewer');
+  var lastY = window.scrollY, lastT = performance.now(), smoothV = 0;
+  function velocityTick() {
+    var now = performance.now();
+    var dt = Math.max(16, now - lastT);
+    var dy = window.scrollY - lastY;
+    var inst = dy / dt;
+    smoothV = smoothV * 0.9 + inst * 0.1;
+    lastY = window.scrollY; lastT = now;
+    var pct = Math.min(Math.max(Math.abs(smoothV) * 2.1, 0.14), 1);
+    if (cueBar) cueBar.style.transform = 'scaleY(' + pct + ')';
+    if (skewer && !reduced) {
+      var skew = Math.max(Math.min(smoothV * 26, 7), -7);
+      skewer.style.transform = 'skewX(' + skew.toFixed(2) + 'deg)';
+    } else if (skewer) {
+      skewer.style.transform = '';
+    }
+  }
+
+  /* ================= master rAF — one loop for all motion ================= */
+  function masterTick() {
+    /* cursor */
+    if (cursor && finePointer && !reduced) {
+      curX += (mx - curX) * 0.25;
+      curY += (my - curY) * 0.25;
+      cursor.style.transform = 'translate(' + curX + 'px,' + curY + 'px) translate(-50%,-50%)';
+    }
+    /* floating tip */
+    if (tip && finePointer && !reduced) {
+      tipCur.x += (tipTarget.x - tipCur.x) * 0.18;
+      tipCur.y += (tipTarget.y - tipCur.y) * 0.18;
+      tip.style.transform = 'translate3d(' + (tipCur.x + 14) + 'px,' + (tipCur.y - 20) + 'px,0)';
+    }
+    /* cue + velocity */
+    velocityTick();
+    requestAnimationFrame(masterTick);
+  }
+
+  function stepBlob() {
+    /* spring + damping for horizontal/vertical and radius */
+    var stiffness = 0.045, damp = 0.78;
+    blob.vx += (blobT.x - blob.x) * stiffness;
+    blob.vy += (blobT.y - blob.y) * stiffness;
+    blob.vr += (blobT.r - blob.r) * (stiffness * 0.7);
+    blob.vx *= damp; blob.vy *= damp; blob.vr *= damp;
+    blob.x += blob.vx; blob.y += blob.vy; blob.r += blob.vr;
+    if (Math.abs(blobT.r - blob.r) < 0.4 && Math.abs(blob.vr) < 0.2) blob.r = blobT.r;
+    if (Math.abs(blob.r) < 0.4 && blobT.r <= 0) blob.r = 0;
+    setVars();
+  }
+  requestAnimationFrame(masterTick);
+
+  /* ================= COPY EMAIL ================= */
+  var copyBtn = document.getElementById('copy-email');
+  var copyStatus = document.getElementById('copy-status');
+  if (copyBtn) {
+    var copyTimer = null;
+    function setCopyState(label, state) {
+      copyBtn.querySelector('.copy-chip-label').textContent = label;
+      if (state) copyBtn.setAttribute('data-state', state);
+      else copyBtn.removeAttribute('data-state');
+    }
+    copyBtn.addEventListener('click', function () {
+      var text = copyBtn.getAttribute('data-copy-text') || EMAIL;
+      function done(status) {
+        if (copyTimer) clearTimeout(copyTimer);
+        if (status === 'ok') {
+          setCopyState('COPIED ✓', 'copied');
+          if (copyStatus) copyStatus.textContent = 'Email address copied to clipboard.';
+        } else {
+          setCopyState('COPY FAILED', null);
+          if (copyStatus) copyStatus.textContent = 'Could not copy — use the mailto link instead.';
+        }
+        copyTimer = setTimeout(function () {
+          setCopyState('COPY', null);
+          if (copyStatus) copyStatus.textContent = '';
+        }, 1800);
+      }
+      function fallback() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          done(ok ? 'ok' : 'fail');
+        } catch (e) { done('fail'); }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done('ok'); }, function () { fallback(); });
+      } else {
+        fallback();
+      }
+    });
+  }
+
+  /* keep the hero + surfaces fresh after fonts/images settle */
+  window.addEventListener('load', function () {
+    fitText();
+    measure();
+    if (hasGsap && !reduced && window.ScrollTrigger) ScrollTrigger.refresh();
+  });
 })();
 </script>
 
